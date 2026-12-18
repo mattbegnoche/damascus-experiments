@@ -1,0 +1,29 @@
+# Dependencies and build output
+node_modules/
+dist/
+.turbo/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Cloudflare Wrangler
+.wrangler/
+.dev.vars
+
+# Tauri / Rust
+target/
+
+# macOS
+.DS_Store
+
+# Agent worktrees: whole checkouts. Never track them.
+.claude/worktrees/
+
+# Secrets and signing material: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx

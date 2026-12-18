@@ -1,0 +1,61 @@
+Damascus Experiments Commercial License
+
+Copyright (c) 2026 Matthew Begnoche. All rights reserved.
+
+This license covers all content in the "ee/" directory of this repository
+(the "Commercial Software"). Everything outside "ee/" is covered by the MIT
+license in the LICENSE file at the root of this repository.
+
+1. Development and testing
+
+   You may read, copy and change the Commercial Software, and run it, for the
+   purpose of developing and testing, including evaluating whether it meets
+   your needs and contributing changes back to this repository.
+
+2. Production use
+
+   You may use the Commercial Software in production, meaning on a live
+   website or for any purpose other than development and testing, only with a
+   valid Damascus subscription or license key for the correct number of sites,
+   seats or other units, obtained from the copyright holder.
+
+3. Restrictions
+
+   Unless the copyright holder agrees in writing, you may not:
+
+   a. distribute, sell, sublicense or rent the Commercial Software, or any
+      changed version of it, to anyone else;
+   b. offer the Commercial Software, or features built from it, to others as a
+      hosted or managed service;
+   c. remove, disable or get around the license key check, or any other
+      feature that limits use of the Commercial Software.
+
+4. Changes and contributions
+
+   You may make changes to the Commercial Software as allowed in section 1.
+   The copyright holder owns the Commercial Software and all rights to it. If
+   you contribute changes back, you agree that the copyright holder may use
+   them under this license and any other license.
+
+5. Third-party components
+
+   Third-party components included in the Commercial Software keep their own
+   licenses, which apply to those components instead of this one.
+
+6. Ending this license
+
+   This license ends automatically if you break any of its terms. When it
+   ends, you must stop using the Commercial Software in production.
+
+7. No warranty and no liability
+
+   THE COMMERCIAL SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+   NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+   DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+   OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE COMMERCIAL
+   SOFTWARE OR THE USE OR OTHER DEALINGS IN THE COMMERCIAL SOFTWARE.
+
+This is a draft and has not yet been reviewed by a lawyer. It will be reviewed
+before any paid Damascus plan is sold.
