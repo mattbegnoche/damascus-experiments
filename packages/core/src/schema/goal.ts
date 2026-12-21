@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_CONVERSION_VALUE } from '../constants';
 import { keySchema, nameSchema } from './common';
 import { pageMatchSchema } from './page';
 
@@ -9,7 +10,6 @@ export type GoalType = (typeof GOAL_TYPES)[number];
 export const SCROLL_DEPTHS = [25, 50, 75, 90, 100] as const;
 export const GOAL_COUNTS = ['once', 'every'] as const;
 export const EVENT_NAME_PATTERN = /^[A-Za-z0-9_.:-]{1,64}$/;
-const MAX_GOAL_VALUE = 1_000_000_000;
 const MAX_TIME_ON_PAGE_SECONDS = 3_600;
 
 const ALL_PAGES = { match: 'all', path: '/', ignoreQuery: true } as const;
@@ -46,7 +46,7 @@ const common = {
   key: keySchema,
   name: nameSchema,
   count: z.enum(GOAL_COUNTS).default('once'),
-  value: z.number().min(0).max(MAX_GOAL_VALUE).optional(),
+  value: z.number().min(0).max(MAX_CONVERSION_VALUE).optional(),
 };
 
 const byType = {

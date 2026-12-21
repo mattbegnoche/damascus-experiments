@@ -1,0 +1,28 @@
+{
+  "name": "@damascus/browser",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The browser runtime: counts exposures from server-rendered markers and tracks conversion goals.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "size": "node scripts/size.mjs",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@damascus/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "5.1.2",
+    "esbuild": "0.28.2",
+    "jsdom": "31.3.0",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

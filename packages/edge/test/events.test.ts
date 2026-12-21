@@ -55,6 +55,20 @@ describe('POST /e', () => {
     ).toBe(1);
   });
 
+  it("takes the device from the beacon's user agent when the batch leaves it out", async () => {
+    const { siteId, experimentId } = await seedRunningTest();
+    const { d: _device, ...withoutDevice } = exposure(siteId);
+    const iphone =
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1';
+    await sendEvents(withoutDevice, { 'user-agent': iphone });
+    expect(
+      await count(
+        "SELECT COUNT(*) AS n FROM exposures WHERE experiment_id = ? AND device = 'mobile'",
+        experimentId,
+      ),
+    ).toBe(1);
+  });
+
   it('drops a variant the visitor would not get, and a stale period', async () => {
     const { siteId, experimentId } = await seedRunningTest();
     await sendEvents(exposure(siteId, VID, otherThan(genuine(VID))));

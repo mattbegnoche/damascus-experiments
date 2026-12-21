@@ -1,6 +1,6 @@
-import type { EventBatch } from '@damascus/core';
+import type { Device, EventBatch } from '@damascus/core';
 import { eventBatchSchema, MAX_BATCH_BYTES } from '@damascus/core/schema';
-import { isBot } from '@damascus/core/server';
+import { isBot, parseUserAgent } from '@damascus/core/server';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
@@ -24,6 +24,7 @@ function parseBatch(text: string): EventBatch | null {
 function recordAnalytics(
   dataset: AnalyticsEngineDataset | undefined,
   batch: EventBatch,
+  device: Device,
   intents: readonly Intent[],
 ): void {
   if (!dataset) {
@@ -35,8 +36,8 @@ function recordAnalytics(
         indexes: [batch.s],
         blobs:
           intent.kind === 'exposure'
-            ? ['exposure', intent.experimentKey, intent.variant, batch.d ?? '', batch.u ?? '']
-            : ['conversion', intent.goalKey, '', batch.d ?? '', batch.u ?? ''],
+            ? ['exposure', intent.experimentKey, intent.variant, device, batch.u ?? '']
+            : ['conversion', intent.goalKey, '', device, batch.u ?? ''],
         doubles: [intent.kind === 'conversion' ? intent.value : 1],
       });
     }
@@ -73,7 +74,8 @@ export const eventRoutes = new Hono<AppEnv>()
         log.info('events_dropped', { reason: 'unknown_site', site: batch.s });
         return c.body(null, 204);
       }
-      if (snapshot.manifest.settings.excludeBots && isBot(c.req.header('user-agent'))) {
+      const userAgent = c.req.header('user-agent');
+      if (snapshot.manifest.settings.excludeBots && isBot(userAgent)) {
         log.info('events_dropped', { reason: 'bot', site: batch.s });
         return c.body(null, 204);
       }
@@ -83,11 +85,13 @@ export const eventRoutes = new Hono<AppEnv>()
         return c.body(null, 403);
       }
       const intents = planEvents(snapshot, batch);
+      // The browser runtime leaves the device out: the beacon's own user agent says it.
+      const device = batch.d ?? parseUserAgent(userAgent).device;
       if (intents.length > 0) {
-        const visit = { vid: batch.v, device: batch.d ?? null, now: new Date().toISOString() };
+        const visit = { vid: batch.v, device, now: new Date().toISOString() };
         await c.env.DB.batch(intents.map((intent) => intentStatement(c.env.DB, intent, visit)));
       }
-      recordAnalytics(c.env.EVENTS, batch, intents);
+      recordAnalytics(c.env.EVENTS, batch, device, intents);
       return c.body(null, 204);
     },
   );

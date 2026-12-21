@@ -1,9 +1,7 @@
+import { VID_COOKIE, VID_MAX_AGE_SECONDS } from '../constants';
 import { VID_PATTERN } from '../patterns';
 
-export const VID_COOKIE = 'dx_vid';
-export const CONSENT_COOKIE = 'dx_consent';
-/** One year. Set by the site's own server, so Safari keeps it that long (Plan 18). */
-export const VID_MAX_AGE_SECONDS = 31_536_000;
+export { CONSENT_COOKIE, VID_COOKIE, VID_MAX_AGE_SECONDS } from '../constants';
 
 function decode(value: string): string {
   const unquoted =

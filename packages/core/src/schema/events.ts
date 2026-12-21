@@ -1,10 +1,10 @@
 import { z } from 'zod';
+import { MAX_CONVERSION_VALUE, MAX_EVENT_PATH_LENGTH, MAX_EVENTS } from '../constants';
 import { DEVICES, idSchema, keySchema, variantKeySchema, vidSchema } from './common';
 
-export const MAX_EVENTS = 25;
-export const MAX_BATCH_BYTES = 8 * 1024;
+export { MAX_BATCH_BYTES, MAX_EVENTS } from '../constants';
+
 const MAX_PERIOD = 1_000_000;
-const MAX_VALUE = 1_000_000_000;
 
 /** A visitor saw a test: experiment key, variant key, results period. */
 export const exposureEventSchema = z.object({
@@ -18,10 +18,10 @@ export const exposureEventSchema = z.object({
 export const conversionEventSchema = z.object({
   t: z.literal('c'),
   g: keySchema,
-  n: z.number().min(0).max(MAX_VALUE).optional(),
+  n: z.number().min(0).max(MAX_CONVERSION_VALUE).optional(),
 });
 
-/** The body of `POST /e`, sent with `sendBeacon` as text/plain JSON. */
+/** The body of `POST /e`, sent by the browser runtime as text/plain JSON. */
 export const eventBatchSchema = z.object({
   s: idSchema('site'),
   v: vidSchema,
@@ -30,7 +30,7 @@ export const eventBatchSchema = z.object({
     .min(1)
     .max(MAX_EVENTS),
   d: z.enum(DEVICES).optional(),
-  u: z.string().max(512).optional(),
+  u: z.string().max(MAX_EVENT_PATH_LENGTH).optional(),
 });
 
 export type ExposureEvent = z.infer<typeof exposureEventSchema>;

@@ -6,7 +6,18 @@
 
 export type { AssignableExperiment, WeightedVariant } from './assign';
 export { assign, BUCKETS, inTraffic, parseForce, pickVariant } from './assign';
-export { CONTROL_KEY, DEFAULT_SITE_SETTINGS, MANIFEST_VERSION } from './constants';
+export {
+  CONSENT_COOKIE,
+  CONTROL_KEY,
+  DEFAULT_SITE_SETTINGS,
+  MANIFEST_VERSION,
+  MAX_BATCH_BYTES,
+  MAX_CONVERSION_VALUE,
+  MAX_EVENT_PATH_LENGTH,
+  MAX_EVENTS,
+  VID_COOKIE,
+  VID_MAX_AGE_SECONDS,
+} from './constants';
 export { murmur3 } from './hash';
 export type { IdKind } from './ids';
 export { ID_PREFIXES, newId, newVisitorId, randomBase62 } from './ids';

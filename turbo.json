@@ -10,6 +10,7 @@
     "test": {
       "outputs": ["coverage/**"]
     },
+    "size": {},
     "dev": {
       "cache": false,
       "persistent": true
