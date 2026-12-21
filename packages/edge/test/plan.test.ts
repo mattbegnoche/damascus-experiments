@@ -1,0 +1,135 @@
+import { pickVariant } from '@damascus/core';
+import { describe, expect, it } from 'vitest';
+import { isAllowedOrigin, planEvents } from '../src/events/plan';
+import type { SiteSnapshot } from '../src/snapshot';
+import { VID } from './helpers';
+
+const variants = [
+  { key: 'a', weight: 50 },
+  { key: 'b', weight: 50 },
+];
+
+const snapshot: SiteSnapshot = {
+  version: 1,
+  domain: 'example.com',
+  manifest: {
+    v: 1,
+    site: 'site_abcdefghijklmnopqrst',
+    rev: 1,
+    settings: { consent: 'eu', gpc: true, excludeBots: true },
+    experiments: [
+      {
+        key: 'hero',
+        status: 'running',
+        page: { match: 'all', path: '/', ignoreQuery: true },
+        traffic: 100,
+        variants,
+        period: 3,
+      },
+      {
+        key: 'paused',
+        status: 'paused',
+        page: { match: 'all', path: '/', ignoreQuery: true },
+        traffic: 100,
+        variants,
+        period: 1,
+      },
+    ],
+    goals: [
+      {
+        key: 'cta',
+        name: 'CTA',
+        type: 'click',
+        count: 'once',
+        settings: { page: { match: 'all', path: '/', ignoreQuery: true } },
+      },
+      {
+        key: 'buy',
+        name: 'Buy',
+        type: 'code',
+        count: 'every',
+        value: 20,
+        settings: { event: 'buy' },
+      },
+    ],
+  },
+  experimentIds: { hero: 'exp_hero00000000000000', paused: 'exp_paused000000000000' },
+  goalIds: { cta: 'goal_cta00000000000000', buy: 'goal_buy00000000000000' },
+  measuredBy: { cta: ['hero'], buy: ['hero', 'paused'] },
+};
+
+const real = pickVariant({ key: 'hero', traffic: 100, variants }, VID);
+
+describe('planEvents', () => {
+  it('keeps genuine exposures and drops the rest', () => {
+    const intents = planEvents(snapshot, {
+      s: snapshot.manifest.site,
+      v: VID,
+      e: [
+        { t: 'x', k: 'hero', b: real, p: 3 },
+        { t: 'x', k: 'hero', b: real === 'a' ? 'b' : 'a', p: 3 },
+        { t: 'x', k: 'hero', b: real, p: 2 },
+        { t: 'x', k: 'paused', b: 'a', p: 1 },
+        { t: 'x', k: 'unknown', b: 'a', p: 1 },
+      ],
+    });
+    expect(intents).toEqual([
+      {
+        kind: 'exposure',
+        experimentId: 'exp_hero00000000000000',
+        experimentKey: 'hero',
+        period: 3,
+        variant: real,
+      },
+    ]);
+  });
+
+  it('sends conversions to the running tests that measure the goal, with default values', () => {
+    const intents = planEvents(snapshot, {
+      s: snapshot.manifest.site,
+      v: VID,
+      e: [
+        { t: 'c', g: 'buy' },
+        { t: 'c', g: 'cta', n: 3 },
+        { t: 'c', g: 'nope' },
+      ],
+    });
+    expect(intents).toEqual([
+      {
+        kind: 'conversion',
+        experimentId: 'exp_hero00000000000000',
+        period: 3,
+        goalId: 'goal_buy00000000000000',
+        goalKey: 'buy',
+        value: 20,
+        isRepeatable: true,
+      },
+      {
+        kind: 'conversion',
+        experimentId: 'exp_hero00000000000000',
+        period: 3,
+        goalId: 'goal_cta00000000000000',
+        goalKey: 'cta',
+        value: 3,
+        isRepeatable: false,
+      },
+    ]);
+  });
+});
+
+describe('isAllowedOrigin', () => {
+  it.each([
+    ['https://example.com', 'example.com', true],
+    ['https://www.example.com', 'example.com', true],
+    ['https://example.com.evil.test', 'example.com', false],
+    ['https://notexample.com', 'example.com', false],
+    ['http://localhost:4321', 'localhost', true],
+    ['http://127.0.0.1:3000', 'localhost', true],
+    ['http://app.localhost', 'localhost', true],
+    ['https://example.com', 'localhost', false],
+    ['null', 'example.com', false],
+    [undefined, 'example.com', false],
+  ])('%s for %s is %s', (origin, domain, expected) => {
+    expect(isAllowedOrigin(origin, domain)).toBe(expected);
+  });
+});

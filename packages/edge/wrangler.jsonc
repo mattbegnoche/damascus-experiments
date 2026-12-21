@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "damascus",
+  "main": "src/index.ts",
+  // The newest date the pinned Wrangler's local runtime supports.
+  "compatibility_date": "2026-12-16",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true }
+  },
+  // No database or namespace IDs: Wrangler creates both on the first deploy
+  // and writes their IDs back here. Those IDs belong to your account; don't
+  // commit them to a shared repository.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "damascus",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [{ "binding": "CONFIG" }],
+  "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "damascus_events" }],
+  // Requests per client address, counted per Cloudflare location. API_LIMITER covers /api;
+  // PUBLIC_LIMITER gives /config and /e a budget each. namespace_id is any integer unique
+  // within your Cloudflare account.
+  "ratelimits": [
+    { "name": "API_LIMITER", "namespace_id": "4412001", "simple": { "limit": 120, "period": 60 } },
+    {
+      "name": "PUBLIC_LIMITER",
+      "namespace_id": "4412002",
+      "simple": { "limit": 300, "period": 60 }
+    }
+  ],
+  // Set with `wrangler secret put API_TOKEN`; locally it comes from .dev.vars.
+  "secrets": { "required": ["API_TOKEN"] }
+}

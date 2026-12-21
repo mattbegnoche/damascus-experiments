@@ -1,0 +1,93 @@
+import type { EventBatch } from '@damascus/core';
+import { eventBatchSchema, MAX_BATCH_BYTES } from '@damascus/core/schema';
+import { isBot } from '@damascus/core/server';
+import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
+import { cors } from 'hono/cors';
+import type { Intent } from '../events/plan';
+import { isAllowedOrigin, planEvents } from '../events/plan';
+import { intentStatement } from '../events/statements';
+import { log } from '../log';
+import { getSnapshot } from '../manifest-store';
+import { clientIp } from '../rate-limit';
+import type { AppEnv } from '../types';
+
+function parseBatch(text: string): EventBatch | null {
+  try {
+    const result = eventBatchSchema.safeParse(JSON.parse(text));
+    return result.success ? result.data : null;
+  } catch {
+    return null;
+  }
+}
+
+function recordAnalytics(
+  dataset: AnalyticsEngineDataset | undefined,
+  batch: EventBatch,
+  intents: readonly Intent[],
+): void {
+  if (!dataset) {
+    return;
+  }
+  try {
+    for (const intent of intents) {
+      dataset.writeDataPoint({
+        indexes: [batch.s],
+        blobs:
+          intent.kind === 'exposure'
+            ? ['exposure', intent.experimentKey, intent.variant, batch.d ?? '', batch.u ?? '']
+            : ['conversion', intent.goalKey, '', batch.d ?? '', batch.u ?? ''],
+        doubles: [intent.kind === 'conversion' ? intent.value : 1],
+      });
+    }
+  } catch (error) {
+    log.warn('analytics_write_failed', { error: String(error) });
+  }
+}
+
+/**
+ * `POST /e`: exposures and conversions from the browser, sent with sendBeacon
+ * as text/plain JSON. Bots and unknown sites get a quiet 204.
+ */
+export const eventRoutes = new Hono<AppEnv>()
+  .use(
+    '/e',
+    cors({ origin: '*', allowMethods: ['POST'], allowHeaders: ['content-type'], maxAge: 86_400 }),
+  )
+  .post(
+    '/e',
+    bodyLimit({ maxSize: MAX_BATCH_BYTES, onError: (c) => c.body(null, 413) }),
+    async (c) => {
+      // Keyed on the address alone: a key that included the site would let a client rotate
+      // made-up site IDs for a fresh budget, each costing a KV read and a D1 query.
+      const limiter = c.env.PUBLIC_LIMITER;
+      if (limiter && !(await limiter.limit({ key: `events:${clientIp(c)}` })).success) {
+        return c.body(null, 429);
+      }
+      const batch = parseBatch(await c.req.text());
+      if (!batch) {
+        return c.body(null, 400);
+      }
+      const snapshot = await getSnapshot(c.env, batch.s);
+      if (!snapshot) {
+        log.info('events_dropped', { reason: 'unknown_site', site: batch.s });
+        return c.body(null, 204);
+      }
+      if (snapshot.manifest.settings.excludeBots && isBot(c.req.header('user-agent'))) {
+        log.info('events_dropped', { reason: 'bot', site: batch.s });
+        return c.body(null, 204);
+      }
+      const origin = c.req.header('origin');
+      if (!isAllowedOrigin(origin, snapshot.domain)) {
+        log.warn('events_rejected', { reason: 'origin', site: batch.s, origin: origin ?? null });
+        return c.body(null, 403);
+      }
+      const intents = planEvents(snapshot, batch);
+      if (intents.length > 0) {
+        const visit = { vid: batch.v, device: batch.d ?? null, now: new Date().toISOString() };
+        await c.env.DB.batch(intents.map((intent) => intentStatement(c.env.DB, intent, visit)));
+      }
+      recordAnalytics(c.env.EVENTS, batch, intents);
+      return c.body(null, 204);
+    },
+  );
