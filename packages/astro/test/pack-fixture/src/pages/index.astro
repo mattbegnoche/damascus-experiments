@@ -1,0 +1,19 @@
+---
+import Experiment from '@damascus/astro/Experiment.astro';
+import Variant from '@damascus/astro/Variant.astro';
+
+export const prerender = false;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pack check</title>
+  </head>
+  <body>
+    <Experiment id="homepage-hero">
+      <Variant name="a"><h1>Control headline</h1></Variant>
+      <Variant name="b"><h1>Bold headline</h1></Variant>
+    </Experiment>
+  </body>
+</html>

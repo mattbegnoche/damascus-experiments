@@ -1,0 +1,14 @@
+---
+/** One variant of an <Experiment>. name="a" is the control, shown whenever no test applies. */
+import { consoleLogger, wrapVariant } from '@damascus/astro/runtime';
+
+interface Props {
+  /** The variant's key: "a" for control, then "b", "c" and so on. */
+  name: string;
+}
+
+const slot = await Astro.slots.render('default');
+const html = wrapVariant(Astro.props.name, slot, import.meta.env.DEV ? consoleLogger : undefined);
+---
+
+<Fragment set:html={html} />

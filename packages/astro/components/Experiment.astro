@@ -1,0 +1,30 @@
+---
+/**
+ * One A/B test. Put a <Variant> inside for each variant; the server renders
+ * only the visitor's, so nothing flickers.
+ *
+ *   <Experiment id="homepage-hero">
+ *     <Variant name="a"><h1>Ship faster</h1></Variant>
+ *     <Variant name="b"><h1>Ship without flicker</h1></Variant>
+ *   </Experiment>
+ *
+ * Tests run on pages rendered on demand (`export const prerender = false`);
+ * on prerendered pages everyone sees control. Every variant renders on the
+ * server before one is picked, so keep side effects out of them.
+ */
+import { consoleLogger, renderExperiment } from '@damascus/astro/runtime';
+
+interface Props {
+  /** The experiment's key in Damascus, such as homepage-hero. */
+  id: string;
+}
+
+const slot = await Astro.slots.render('default');
+const logger = import.meta.env.DEV || Astro.isPrerendered ? consoleLogger : undefined;
+const html = renderExperiment(
+  { id: Astro.props.id, slot, locals: Astro.locals.damascus, isPrerendered: Astro.isPrerendered },
+  logger,
+);
+---
+
+<Fragment set:html={html} />
