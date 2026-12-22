@@ -1,0 +1,155 @@
+/* Form fields: a label over a 30px control, with a hint or error under it. */
+
+.dx-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dx-space-6);
+  min-width: 0;
+}
+
+.dx-field__label {
+  font-size: var(--dx-font-size-small);
+  font-weight: var(--dx-font-weight-bold);
+  color: var(--dx-color-text);
+}
+
+.dx-field__hint,
+.dx-field__error {
+  margin: 0;
+  font-size: var(--dx-font-size-small);
+  line-height: var(--dx-line-height-snug);
+}
+
+.dx-field__hint {
+  color: var(--dx-color-text-secondary);
+}
+
+/* Not drawn in the canvas: errors use the accent, which reads as "look here". */
+.dx-field__error {
+  color: var(--dx-color-accent-text);
+}
+
+/* Text inputs sit sunken: a window-colored fill with a soft inner shadow. */
+.dx-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--dx-size-control);
+  margin: 0;
+  padding: 0 var(--dx-space-10);
+  border: 1px solid var(--dx-color-border);
+  border-radius: var(--dx-radius-control);
+  corner-shape: squircle;
+  color: var(--dx-color-text);
+  background: var(--dx-color-field);
+  box-shadow: var(--dx-shadow-field);
+  font-family: var(--dx-font-sans);
+  font-size: var(--dx-font-size-body);
+}
+
+.dx-input::placeholder {
+  color: var(--dx-color-text-secondary);
+}
+
+.dx-input[data-mono] {
+  font-family: var(--dx-font-mono);
+  font-size: var(--dx-font-size-small);
+}
+
+/* Pop-up buttons are glossy like neutral buttons, with up and down arrows at the end. */
+.dx-select {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.dx-select__control {
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--dx-size-control);
+  margin: 0;
+  /* 9px end padding, the 12px arrows and an 8px gap. */
+  padding: 0 29px 0 var(--dx-space-10);
+  border: 1px solid var(--dx-color-border-control);
+  border-radius: var(--dx-radius-control);
+  corner-shape: squircle;
+  color: var(--dx-color-text);
+  background: var(--dx-gradient-neutral);
+  box-shadow: var(--dx-shadow-control);
+  font-family: var(--dx-font-sans);
+  font-size: var(--dx-font-size-body);
+  text-overflow: ellipsis;
+}
+
+.dx-select__icon {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  translate: 0 -50%;
+  color: var(--dx-color-text-secondary);
+  pointer-events: none;
+}
+
+/* States shared by text inputs and pop-ups. */
+.dx-input[aria-invalid="true"],
+.dx-select__control[aria-invalid="true"] {
+  border-color: var(--dx-color-accent);
+}
+
+.dx-input:focus-visible,
+.dx-select__control:focus-visible {
+  outline: var(--dx-focus-ring);
+  outline-offset: var(--dx-focus-ring-offset);
+}
+
+.dx-input:disabled,
+.dx-select__control:disabled {
+  opacity: var(--dx-opacity-disabled);
+}
+
+.dx-select__control:active:enabled {
+  background: var(--dx-gradient-neutral-pressed);
+  box-shadow: var(--dx-shadow-neutral-pressed);
+}
+
+/* The toolbar search box: a translucent fill on the window. */
+.dx-search {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dx-space-6);
+  box-sizing: border-box;
+  width: 190px;
+  height: var(--dx-size-control);
+  padding: 0 var(--dx-space-10);
+  border: 1px solid var(--dx-color-border-subtle);
+  border-radius: var(--dx-radius-control);
+  corner-shape: squircle;
+  color: var(--dx-color-text-secondary);
+  background: var(--dx-color-fill-field);
+  box-shadow: var(--dx-shadow-field);
+}
+
+.dx-search:focus-within {
+  outline: var(--dx-focus-ring);
+  outline-offset: var(--dx-focus-ring-offset);
+}
+
+.dx-search__input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  color: var(--dx-color-text);
+  background: transparent;
+  font-family: var(--dx-font-sans);
+  font-size: var(--dx-font-size-body);
+}
+
+.dx-search__input::placeholder {
+  color: var(--dx-color-text-secondary);
+}
