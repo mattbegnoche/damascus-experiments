@@ -33,6 +33,8 @@ export type { MeterProps, MeterTone } from './meter/Meter';
 export { Meter } from './meter/Meter';
 export type { SegmentedControlProps, SegmentedOption } from './segmented/SegmentedControl';
 export { SegmentedControl } from './segmented/SegmentedControl';
+export type { SplitBarProps, SplitSegment } from './split/SplitBar';
+export { SplitBar } from './split/SplitBar';
 export type { DataTableColumn, DataTableProps } from './table/DataTable';
 export { DataTable } from './table/DataTable';
 export type { CheckboxProps } from './toggle/Checkbox';

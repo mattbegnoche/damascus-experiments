@@ -1,0 +1,29 @@
+/* Traffic split: an 8px bar of series colors with 2px gaps, and a legend under it. */
+
+.dx-split {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dx-space-8);
+}
+
+.dx-split__bar {
+  display: flex;
+  gap: var(--dx-space-2);
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--dx-radius-mark);
+}
+
+.dx-split__segment {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.dx-split__legend {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--dx-space-8);
+  color: var(--dx-color-text-secondary);
+  font-size: var(--dx-font-size-small);
+  font-variant-numeric: tabular-nums;
+}
