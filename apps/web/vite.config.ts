@@ -5,6 +5,8 @@ const LOCAL_WORKER = 'http://127.0.0.1:8787';
 
 export default defineConfig({
   server: {
+    // The same address family as the Worker, so http://127.0.0.1:5173 always answers.
+    host: '127.0.0.1',
     port: 5173,
     strictPort: true,
     proxy: {

@@ -2,7 +2,7 @@
 
 This guide puts the Damascus Worker in your own Cloudflare account and adds a first test to an Astro or Next.js site. It takes about fifteen minutes.
 
-> **Early release.** The Worker, the Astro integration and the Next.js SDK work and are tested end to end. There is no app yet: you create tests with the API, using the curl commands below. The packages aren't on npm yet.
+> **Early release.** The Worker, the Astro integration and the Next.js SDK work and are tested end to end. The Worker serves a web app where you read your results, but you create tests with the API, using the curl commands below. The packages aren't on npm yet.
 
 ## What you need
 
@@ -39,7 +39,7 @@ rm .env.deploy
 echo "$token"   # keep this in your password manager: it's how you call the API
 ```
 
-Use `pnpm run deploy`, not `pnpm deploy`, which is a different pnpm command.
+Use `pnpm run deploy`, not `pnpm deploy`, which is a different pnpm command. The deploy script builds the web app first, and the Worker serves it.
 
 On this first deploy, Wrangler:
 
@@ -65,7 +65,9 @@ export TOKEN='the token from step 3'
 curl "$DAMASCUS_URL/health"
 ```
 
-To change the token later, run `pnpm exec wrangler secret put API_TOKEN` in `packages/edge`. That deploys a new version at once. The token must be at least 32 characters long; if the secret is missing or shorter, the API answers 503.
+Then open the Worker's URL in a browser and sign in with the token. The web app lists your sites and tests once step 6 creates them. Signing in swaps the token for a session cookie that lasts seven days, so the browser doesn't keep the token.
+
+To change the token later, run `pnpm exec wrangler secret put API_TOKEN` in `packages/edge`. That deploys a new version at once and signs out every browser. The token must be at least 32 characters long; if the secret is missing or shorter, the API answers 503.
 
 ## 6. Create a site, a goal and a test
 
@@ -216,6 +218,8 @@ A client component inside an `<Experiment>` can read the variant with `useVarian
 
 ## 8. Read the results
 
+Open the test in the web app. For each goal it shows the verdict, how close the test is to the minimums, each variant's numbers and a check that the split looks right. Or ask the API:
+
 ```sh
 api GET "/api/experiments/$EXPERIMENT/results" | jq '.data.goals[0].analysis'
 ```
@@ -245,12 +249,13 @@ consent(false); // stops tracking now and deletes the visitor ID
 2. The visitor ID is a first-party cookie, `dx_vid`, kept for a year and set by your own server. Safari's seven-day limit on cookies set by scripts doesn't apply.
 3. In the browser, a small script (about 3 KB gzipped) reports an exposure for each counted test on the page, once per test, and the conversions for your goals. It sends `text/plain` JSON with `fetch(…, { keepalive: true })`, so the events survive the page closing. It sends nothing without the visitor cookie.
 4. The Worker checks each event: that it comes from the site's domain, that it isn't from a bot, and that the variant is the one this visitor would get. A conversion counts only for a visitor with an exposure. Results are worked out from D1 when you ask for them.
+5. The web app is a set of static files the Worker serves from your account, on the same origin as the API, under a strict Content Security Policy. Signing in swaps the API token for a session cookie: HttpOnly, SameSite=Strict and, over HTTPS, `__Host-` prefixed. Sessions aren't stored anywhere; the cookie carries its own expiry, signed with a key derived from the token. So signing out ends the session in that browser only, and changing the token ends them all.
 
 ## Rate limits
 
 The Worker limits requests per client address, counted per Cloudflare location:
 
-- `/api`: 120 a minute.
+- `/api`, signing in included: 120 a minute.
 - `/config` and `/e`: 300 a minute each.
 
 To change them, edit `ratelimits` in `packages/edge/wrangler.jsonc` and deploy again.

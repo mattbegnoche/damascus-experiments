@@ -2,7 +2,7 @@
 
 Flicker-free A/B testing for Webflow, Astro and Next.js marketing sites, running in your own Cloudflare account.
 
-> **Status: early.** The Cloudflare Worker, the Astro integration and the Next.js SDK work, and end-to-end tests cover them in Chromium and WebKit. There's no app yet, so you create tests with the API, and nothing is on npm yet. Webflow support is next. See the [roadmap](docs/roadmap.md).
+> **Status: early.** The Cloudflare Worker, the Astro integration and the Next.js SDK work, and end-to-end tests cover them in Chromium and WebKit. The Worker serves a web app for reading results; you still create tests with the API, and nothing is on npm yet. Webflow support is next. See the [roadmap](docs/roadmap.md).
 
 ## Why
 
@@ -19,7 +19,7 @@ Damascus won't do feature flags, heatmaps, session replay, surveys, personalizat
 ## How it fits together
 
 ```
-Webflow, Astro or Next.js site ──▶ Damascus Worker (in your Cloudflare) ◀── Mac app, AI agents
+Webflow, Astro or Next.js site ──▶ Damascus Worker (in your Cloudflare) ◀── Web app, AI agents
         picks the variant            test settings, results, MCP            create tests, read results
 ```
 
@@ -35,6 +35,8 @@ printf 'API_TOKEN=%s\n' "$(openssl rand -base64 32)" > packages/edge/.dev.vars
 pnpm --filter @damascus/edge db:migrate:local
 pnpm --filter @damascus/edge dev    # the Worker, on http://127.0.0.1:8787
 ```
+
+The Worker serves the web app too: open http://127.0.0.1:8787 and sign in with the token from `packages/edge/.dev.vars`. To work on the web app with instant reloads, also run `pnpm --filter @damascus/web dev` and open http://127.0.0.1:5173, which passes `/api` on to the Worker.
 
 In a second terminal, create a demo site with a running test:
 
@@ -56,7 +58,7 @@ To run the checks CI runs:
 ```sh
 pnpm lint && pnpm typecheck && pnpm test
 pnpm --filter @damascus/e2e exec playwright install chromium webkit    # once
-pnpm e2e    # starts its own Worker, builds both examples and tests them
+pnpm e2e    # starts its own Worker, builds the web app and both examples, and tests them
 ```
 
 ## Run it on your site
@@ -66,15 +68,18 @@ pnpm e2e    # starts its own Worker, builds both examples and tests them
 ## What's here
 
 ```
+apps/
+  web/        the web app the Worker serves: sign in, experiments and results (Vite and React)
 packages/
   core/       variant assignment, targeting rules, schemas, statistics, and the server logic both SDKs share
   edge/       the Cloudflare Worker: test settings, event collection and the API (Hono, D1, KV)
   browser/    the script (about 3 KB gzipped) that reports exposures and conversions
   astro/      Astro integration, middleware and components
   next/       Next.js proxy, server components and useVariant
+  ui/         React components and design tokens for the apps
 examples/
   astro-site/ next-site/    demo sites, also used by the end-to-end tests
-e2e/          Playwright tests that run both examples against a local Worker
+e2e/          Playwright tests that run both examples and the web app against a local Worker
 docs/         self-hosting guide and roadmap
 ```
 
