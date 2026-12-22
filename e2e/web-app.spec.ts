@@ -8,6 +8,10 @@ const SESSION_SECONDS = 7 * 24 * 60 * 60;
 /** Slack for the time between the Worker setting the cookie and the test reading it. */
 const CLOCK_SLACK_SECONDS = 60;
 
+// Links and buttons are pressed with Enter, which fires the same trusted click:
+// Playwright 1.66's WebKit sometimes reports <html> covering every element, so
+// a pointer click never lands.
+
 /** A value the global setup left in the environment for the tests. */
 function fromSetup(name: string): string {
   const value = process.env[name];
@@ -20,7 +24,7 @@ function fromSetup(name: string): string {
 async function signIn(page: Page, token: string): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Sign in to Damascus' })).toBeVisible();
   await page.getByLabel('API Token').fill(token);
-  await page.getByRole('button', { name: 'Sign In' }).click();
+  await page.getByRole('button', { name: 'Sign In' }).press('Enter');
 }
 
 async function sessionCookie(context: BrowserContext): Promise<Cookie | undefined> {
@@ -62,7 +66,7 @@ test('signs in, shows the results, and signs out', async ({ page, context }) => 
   await page
     .getByRole('table', { name: 'All Experiments on localhost' })
     .getByRole('link', { name: 'Homepage hero' })
-    .click();
+    .press('Enter');
   await expect(page).toHaveURL(new RegExp(`/experiments/${fromSetup(EXPERIMENT_ID_VARIABLE)}$`));
   await expect(page.getByRole('heading', { name: 'Homepage hero', level: 1 })).toBeVisible();
   const variants = page.getByRole('table', { name: 'Variants' });
@@ -76,7 +80,7 @@ test('signs in, shows the results, and signs out', async ({ page, context }) => 
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Homepage hero', level: 1 })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Sign Out' }).click();
+  await page.getByRole('button', { name: 'Sign Out' }).press('Enter');
   await expect(page.getByRole('heading', { name: 'Sign in to Damascus' })).toBeVisible();
   expect(await sessionCookie(context)).toBeUndefined();
 
