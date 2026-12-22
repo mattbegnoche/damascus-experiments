@@ -14,6 +14,10 @@ export type {
 export { ExperimentStatusBadge } from './badge/ExperimentStatusBadge';
 export type { ButtonProps, ButtonVariant, IconButtonProps, TextButtonProps } from './button/Button';
 export { Button } from './button/Button';
+export type { CardPadding, CardProps } from './card/Card';
+export { Card } from './card/Card';
+export type { StatCardProps } from './card/StatCard';
+export { StatCard } from './card/StatCard';
 export type { ClassValue } from './internal/cx';
 export { cx } from './internal/cx';
 export { SERIES_COLORS, SERIES_FALLBACK_COLOR, seriesColor } from './tokens/series';
