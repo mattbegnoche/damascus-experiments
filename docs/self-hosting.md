@@ -43,7 +43,7 @@ Use `pnpm run deploy`, not `pnpm deploy`, which is a different pnpm command.
 
 On this first deploy, Wrangler:
 
-- creates the `damascus` D1 database and a KV namespace, and writes their IDs into `wrangler.jsonc`. Those IDs belong to your account, so commit them in your own fork but leave them out of pull requests to this repository.
+- creates the `damascus` D1 database and a KV namespace. Run from a terminal, it also writes their IDs into `wrangler.jsonc`; later deploys find both resources either way. Those IDs belong to your account, so commit them in your own fork but leave them out of pull requests to this repository.
 - may ask you to choose a `workers.dev` subdomain, if your account doesn't have one yet.
 - prints the Worker's URL, something like `https://damascus.your-subdomain.workers.dev`.
 

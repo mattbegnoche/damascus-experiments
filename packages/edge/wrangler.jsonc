@@ -5,13 +5,17 @@
   // The newest date the pinned Wrangler's local runtime supports.
   "compatibility_date": "2026-12-16",
   "workers_dev": true,
+  // No public URL per version: each one would run with the live database and
+  // secrets, so an old version would stay reachable after a fix ships.
+  "preview_urls": false,
   "observability": {
     "enabled": true,
     "logs": { "enabled": true, "invocation_logs": true }
   },
-  // No database or namespace IDs: Wrangler creates both on the first deploy
-  // and writes their IDs back here. Those IDs belong to your account; don't
-  // commit them to a shared repository.
+  // No database or namespace IDs: Wrangler creates both on the first deploy and
+  // finds them again on later ones. Run from a terminal, it also writes their IDs
+  // back here. Those IDs belong to your account; don't commit them to a shared
+  // repository.
   "d1_databases": [
     {
       "binding": "DB",
