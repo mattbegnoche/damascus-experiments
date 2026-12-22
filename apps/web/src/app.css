@@ -249,6 +249,116 @@ body {
   color: var(--dx-color-text-secondary);
 }
 
+/* Cards on the experiment page */
+
+.app-card__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--dx-space-12);
+  margin-bottom: var(--dx-space-12);
+}
+
+.app-card__header .app-card__title {
+  margin: 0;
+}
+
+.app-card__meta {
+  font-size: var(--dx-font-size-small);
+  color: var(--dx-color-text-secondary);
+}
+
+.app-card__note {
+  margin: var(--dx-space-12) 0 0;
+  font-size: var(--dx-font-size-small);
+  line-height: var(--dx-line-height-normal);
+  color: var(--dx-color-text-secondary);
+}
+
+.results-goals {
+  justify-self: start;
+}
+
+/* Minimums */
+
+.minimums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--dx-space-20);
+}
+
+.minimum {
+  display: grid;
+  gap: var(--dx-space-6);
+}
+
+.minimum__label {
+  font-size: var(--dx-font-size-small);
+  color: var(--dx-color-text-secondary);
+}
+
+.minimum__progress {
+  font-weight: var(--dx-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Health */
+
+.health {
+  display: grid;
+  gap: var(--dx-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.health__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dx-space-8);
+  line-height: var(--dx-line-height-normal);
+}
+
+.health__item .dx-icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--dx-color-text-secondary);
+}
+
+.health__item[data-state="ok"] .dx-icon {
+  color: var(--dx-color-positive-text);
+}
+
+.health__item[data-state="warning"] .dx-icon {
+  color: var(--dx-color-warning);
+}
+
+/* The variants table */
+
+.variant-cell {
+  display: grid;
+  gap: var(--dx-space-2);
+}
+
+.variant-cell__title {
+  font-weight: var(--dx-font-weight-semibold);
+}
+
+.variant-cell__detail {
+  font-size: var(--dx-font-size-small);
+  font-weight: var(--dx-font-weight-regular);
+  color: var(--dx-color-text-secondary);
+  quotes: "\201C" "\201D";
+}
+
+.variant-cell__detail::before {
+  content: open-quote;
+}
+
+.variant-cell__detail::after {
+  content: close-quote;
+}
+
 @media (max-width: 720px) {
   .app-shell {
     grid-template-columns: minmax(0, 1fr);
@@ -263,5 +373,9 @@ body {
 
   .app-page {
     padding: var(--dx-space-16);
+  }
+
+  .minimums {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

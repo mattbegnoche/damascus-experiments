@@ -51,3 +51,50 @@ export const experimentSchema = z.object({
   updatedAt: z.string(),
 });
 export type Experiment = z.infer<typeof experimentSchema>;
+
+export const VERDICT_STATUSES = ['waiting', 'no_winner_yet', 'likely_winner', 'winner'] as const;
+export type VerdictStatus = (typeof VERDICT_STATUSES)[number];
+
+const variantResultSchema = z.object({
+  key: z.string(),
+  visitors: z.number(),
+  conversions: z.number(),
+  rate: z.number().nullable(),
+  uplift: z.number().nullable(),
+  chanceToBeatControl: z.number().nullable(),
+  chanceToBeBest: z.number().nullable(),
+});
+export type VariantResult = z.infer<typeof variantResultSchema>;
+
+const verdictSchema = z.object({
+  status: z.enum(VERDICT_STATUSES),
+  leader: z.string().nullable(),
+  chance: z.number(),
+  conditions: z.object({ chance: z.boolean(), days: z.boolean(), conversions: z.boolean() }),
+  days: z.number(),
+  minConversions: z.number(),
+  daysRemaining: z.number().nullable(),
+});
+export type Verdict = z.infer<typeof verdictSchema>;
+
+const analysisSchema = z.object({
+  variants: z.array(variantResultSchema).min(1),
+  // Only what the app shows: the chi-square itself can be Infinity, which JSON sends as null.
+  srm: z.object({ mismatch: z.boolean(), shares: z.array(z.number()) }),
+  verdict: verdictSchema,
+});
+export type Analysis = z.infer<typeof analysisSchema>;
+
+const goalResultSchema = z.object({
+  key: z.string(),
+  name: z.string(),
+  isPrimary: z.boolean(),
+  analysis: analysisSchema,
+});
+export type GoalResult = z.infer<typeof goalResultSchema>;
+
+export const resultsSchema = z.object({
+  experiment: z.object({ id: z.string(), period: z.number(), periodStartedAt: z.string() }),
+  goals: z.array(goalResultSchema),
+});
+export type Results = z.infer<typeof resultsSchema>;

@@ -5,6 +5,7 @@ import { ApiError, apiRequest } from './client';
 import type { SessionInfo } from './schemas';
 import {
   experimentSchema,
+  resultsSchema,
   sessionSchema,
   signedInSchema,
   signedOutSchema,
@@ -47,6 +48,14 @@ export function experimentsQuery(siteId: string) {
   return queryOptions({
     queryKey: ['sites', siteId, 'experiments'],
     queryFn: () => apiRequest(`/sites/${segment(siteId)}/experiments`, z.array(experimentSchema)),
+  });
+}
+
+/** A launched experiment's results for its current period, per goal. */
+export function resultsQuery(experimentId: string) {
+  return queryOptions({
+    queryKey: ['experiments', experimentId, 'results'],
+    queryFn: () => apiRequest(`/experiments/${segment(experimentId)}/results`, resultsSchema),
   });
 }
 

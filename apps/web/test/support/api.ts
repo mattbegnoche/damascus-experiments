@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
-import { EXPERIMENTS, EXPIRES_AT, OTHER_SITE, SITE } from './fixtures';
+import { EXPERIMENTS, EXPIRES_AT, OTHER_SITE, RUNNING, SITE } from './fixtures';
+import { goalResult, results } from './results';
 
 export interface StubAnswer {
   readonly status?: number;
@@ -24,6 +25,11 @@ export const SIGNED_IN: StubRoutes = {
   'GET /api/sites': { data: [SITE, OTHER_SITE] },
   [`GET /api/sites/${SITE.id}/experiments`]: { data: EXPERIMENTS },
   [`GET /api/sites/${OTHER_SITE.id}/experiments`]: { data: [] },
+  [`GET /api/experiments/${RUNNING.id}/results`]: {
+    data: results(RUNNING.id, [
+      goalResult({ key: 'view-all-works', name: 'View All Click', isPrimary: true }),
+    ]),
+  },
 };
 
 export const SIGNED_OUT: StubRoutes = { 'GET /api/session': UNAUTHORIZED };

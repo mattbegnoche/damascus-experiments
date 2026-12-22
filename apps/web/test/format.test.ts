@@ -4,7 +4,9 @@ import {
   formatCount,
   formatDate,
   formatRate,
+  formatShare,
   formatUplift,
+  formatWholePercent,
   testDay,
 } from '../src/format';
 
@@ -15,6 +17,10 @@ describe('formatting', () => {
     expect(formatChance(0.987)).toBe('98.7%');
     expect(formatChance(0.61)).toBe('61.0%');
     expect(formatChance(null)).toBe('—');
+    expect(formatWholePercent(0.95)).toBe('95%');
+    expect(formatWholePercent(0.5007)).toBe('50%');
+    expect(formatShare(0.500_7)).toBe('50.07');
+    expect(formatShare(0.5)).toBe('50.00');
   });
 
   it('signs an uplift either way, with a true minus sign', () => {

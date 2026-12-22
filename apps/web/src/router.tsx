@@ -11,7 +11,7 @@ import {
 } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { z } from 'zod';
-import { experimentsQuery, sessionQuery, sitesQuery } from './api/queries';
+import { experimentsQuery, resultsQuery, sessionQuery, sitesQuery } from './api/queries';
 import { SignInPage } from './auth/SignInPage';
 import { ExperimentPage } from './experiments/ExperimentPage';
 import { ExperimentsPage } from './experiments/ExperimentsPage';
@@ -94,10 +94,16 @@ const siteRoute = createRoute({
 const experimentRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/sites/$siteId/experiments/$experimentId',
+  validateSearch: z.object({ goal: z.string().optional().catch(undefined) }),
   loader: async ({ context, params }) => {
     const experiments = await context.queryClient.ensureQueryData(experimentsQuery(params.siteId));
-    if (!experiments.some((experiment) => experiment.id === params.experimentId)) {
+    const experiment = experiments.find((candidate) => candidate.id === params.experimentId);
+    if (!experiment) {
       throw notFound();
+    }
+    // A draft has no results to ask for until it launches.
+    if (experiment.periodStartedAt !== null) {
+      await context.queryClient.ensureQueryData(resultsQuery(experiment.id));
     }
   },
   component: ExperimentPage,

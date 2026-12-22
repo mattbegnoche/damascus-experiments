@@ -17,6 +17,11 @@ const oneDecimalPercent = new Intl.NumberFormat(LOCALE, {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 });
+const shareFormat = new Intl.NumberFormat(LOCALE, {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const wholePercent = new Intl.NumberFormat(LOCALE, { style: 'percent', maximumFractionDigits: 0 });
 const dayFormat = new Intl.DateTimeFormat(LOCALE, { month: 'short', day: 'numeric' });
 const dayYearFormat = new Intl.DateTimeFormat(LOCALE, {
   month: 'short',
@@ -32,6 +37,16 @@ export function formatRate(rate: number | null): string {
 /** A chance to beat control or to be best, such as 98.7%. */
 export function formatChance(chance: number | null): string {
   return chance === null ? MISSING : oneDecimalPercent.format(chance);
+}
+
+/** A threshold or rough share, such as 95%. */
+export function formatWholePercent(share: number): string {
+  return wholePercent.format(share);
+}
+
+/** A share of visitors as a bare percent, such as 50.07, for "50.07 / 49.93". */
+export function formatShare(share: number): string {
+  return shareFormat.format(share * 100);
 }
 
 /** A relative uplift with its sign, such as +19.4% or −2.1%. */

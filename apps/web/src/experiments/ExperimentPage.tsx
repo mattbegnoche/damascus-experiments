@@ -1,14 +1,17 @@
-import { Card, ExperimentStatusBadge, SplitBar } from '@damascus/ui';
+import { EmptyState, ExperimentStatusBadge } from '@damascus/ui';
 import { Icon } from '@damascus/ui/icons';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { getRouteApi, Link } from '@tanstack/react-router';
-import { type ReactElement, useId } from 'react';
+import type { ReactElement } from 'react';
 import { experimentsQuery } from '../api/queries';
 import type { Experiment } from '../api/schemas';
 import { formatDate } from '../format';
 import { NotFoundPage } from '../layout/NotFoundPage';
+import { ExperimentResults } from '../results/ExperimentResults';
+import { labelVariants } from '../results/variant-labels';
 import { runningDetail } from './columns';
 import { describePage } from './page-rule';
+import { TrafficSplitCard } from './TrafficSplitCard';
 
 const route = getRouteApi('/app/sites/$siteId/experiments/$experimentId');
 const BACK_ICON_SIZE = 13;
@@ -22,17 +25,34 @@ function summarize(experiment: Experiment, now: number): string {
   return [describePage(experiment.page), `${experiment.traffic}% of visitors`, started].join(' · ');
 }
 
-/** One experiment: its status, where it runs and how its traffic is split. */
+/** What a test that never launched says in place of results. */
+function NotLaunched({ experiment }: { readonly experiment: Experiment }): ReactElement {
+  return experiment.status === 'archived' ? (
+    <EmptyState
+      icon="flask"
+      title="Never launched"
+      description="This test was archived before it launched, so it has no results."
+    />
+  ) : (
+    <EmptyState
+      icon="flask"
+      title="Not launched yet"
+      description="Results start when the test launches. Launch it through your Worker's API for now."
+    />
+  );
+}
+
+/** One experiment: its status, its results once launched, and how its traffic is split. */
 export function ExperimentPage(): ReactElement {
   const { siteId, experimentId } = route.useParams();
   const { data: experiments } = useSuspenseQuery(experimentsQuery(siteId));
-  const splitTitleId = useId();
   const experiment = experiments.find((candidate) => candidate.id === experimentId);
   if (!experiment) {
     // The loader checked, so only a refetch that no longer has it lands here.
     return <NotFoundPage />;
   }
   const now = Date.now();
+  const labels = labelVariants(experiment.variants);
 
   return (
     <div className="app-page">
@@ -50,18 +70,12 @@ export function ExperimentPage(): ReactElement {
         </div>
         <p className="app-page__caption">{summarize(experiment, now)}</p>
       </header>
-      <Card as="section" aria-labelledby={splitTitleId}>
-        <h2 id={splitTitleId} className="app-card__title">
-          Traffic Split
-        </h2>
-        <SplitBar
-          segments={experiment.variants.map((variant) => ({
-            key: variant.key,
-            label: variant.name,
-            share: variant.weight,
-          }))}
-        />
-      </Card>
+      {experiment.periodStartedAt === null ? (
+        <NotLaunched experiment={experiment} />
+      ) : (
+        <ExperimentResults experiment={experiment} labels={labels} />
+      )}
+      <TrafficSplitCard variants={experiment.variants} labels={labels} />
     </div>
   );
 }
