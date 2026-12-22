@@ -1,6 +1,6 @@
 {
   "name": "@damascus/astro",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Flicker-free A/B tests for Astro: variants rendered on the server, results counted in your own Cloudflare account.",
   "license": "MIT",

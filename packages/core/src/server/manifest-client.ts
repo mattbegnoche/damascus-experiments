@@ -49,9 +49,13 @@ function configUrl(site: string, endpoint: string): string {
 }
 
 /**
- * Fetches a site's manifest from the Worker and keeps it in memory, serving a
- * stale copy while it refreshes. A slow or broken Worker never breaks the
- * site: everyone sees control until the manifest loads again.
+ * Fetches a site's manifest from the Worker and keeps it in memory. Once the
+ * copy is older than the TTL, the next request waits for a fresh one, at most
+ * the timeout. It doesn't refresh in the background: serverless platforms
+ * freeze a function as soon as it responds, so a background refresh never
+ * finishes there, and a running instance would keep its first copy for good.
+ * A slow or broken Worker never breaks the site: it serves the last good copy,
+ * or one with no tests, so everyone sees control.
  */
 export function createManifestClient(options: ManifestClientOptions): ManifestClient {
   const url = configUrl(options.site, options.endpoint);
@@ -63,9 +67,9 @@ export function createManifestClient(options: ManifestClientOptions): ManifestCl
   const fallback = emptyManifest(options.site);
   let cached: { readonly manifest: Manifest; readonly fetchedAt: number } | null = null;
   let failedAt: number | null = null;
-  let inflight: Promise<Manifest | null> | null = null;
+  let inflight: Promise<void> | null = null;
 
-  async function load(): Promise<Manifest | null> {
+  async function load(): Promise<void> {
     try {
       const response = await fetchImpl(url, {
         headers: { accept: 'application/json' },
@@ -80,15 +84,13 @@ export function createManifestClient(options: ManifestClientOptions): ManifestCl
       }
       cached = { manifest: parsed.data, fetchedAt: now() };
       failedAt = null;
-      return parsed.data;
     } catch (error) {
       failedAt = now();
       logger.warn('Could not load the manifest; serving the last good copy, or control', error);
-      return null;
     }
   }
 
-  function refresh(): Promise<Manifest | null> {
+  function refresh(): Promise<void> {
     inflight ??= load().finally(() => {
       inflight = null;
     });
@@ -98,20 +100,14 @@ export function createManifestClient(options: ManifestClientOptions): ManifestCl
   return {
     async get(): Promise<Manifest> {
       const at = now();
-      const isRetryDue = failedAt === null || at - failedAt >= retryMs;
       if (cached && at - cached.fetchedAt < ttlMs) {
         return cached.manifest;
       }
-      if (cached) {
-        if (isRetryDue) {
-          void refresh();
-        }
-        return cached.manifest;
+      const isRetryDue = failedAt === null || at - failedAt >= retryMs;
+      if (isRetryDue) {
+        await refresh();
       }
-      if (!isRetryDue) {
-        return fallback;
-      }
-      return (await refresh()) ?? fallback;
+      return cached?.manifest ?? fallback;
     },
   };
 }

@@ -16,17 +16,25 @@ const manifest = (rev: number): Manifest => ({
 const respond = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
-function setup(responses: Array<() => Promise<Response>>) {
+type Respond = (init?: RequestInit) => Promise<Response>;
+
+/** A Worker that never answers, so only the client's timeout ends the request. */
+const hang: Respond = (init) =>
+  new Promise<Response>((_resolve, reject) => {
+    init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+  });
+
+function setup(responses: Respond[], options: { readonly timeoutMs?: number } = {}) {
   let clock = 1_000_000;
   const calls: string[] = [];
   const errors: unknown[] = [];
-  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     calls.push(String(input));
     const next = responses.shift();
     if (!next) {
       throw new Error('no more responses');
     }
-    return next();
+    return next(init);
   });
   const client = createManifestClient({
     site: SITE,
@@ -34,6 +42,7 @@ function setup(responses: Array<() => Promise<Response>>) {
     fetch: fetchMock as unknown as typeof fetch,
     now: () => clock,
     logger: { warn: (_message, detail) => errors.push(detail) },
+    ...options,
   });
   return { client, calls, errors, advance: (ms: number) => (clock += ms) };
 }
@@ -47,15 +56,29 @@ describe('createManifestClient', () => {
     expect(calls).toEqual([`https://ab.example.com/config/${SITE}`]);
   });
 
-  it('serves the stale copy while it refreshes in the background', async () => {
-    const { client, advance } = setup([
+  // Serverless platforms freeze a function as soon as it responds, so a refresh
+  // left running in the background never finishes there.
+  it('waits for a fresh copy once the cached one is more than 30 seconds old', async () => {
+    const { client, calls, advance } = setup([
       async () => respond(manifest(1)),
       async () => respond(manifest(2)),
     ]);
     await client.get();
     advance(31_000);
-    expect((await client.get()).rev).toBe(1);
-    await vi.waitFor(async () => expect((await client.get()).rev).toBe(2));
+    expect((await client.get()).rev).toBe(2);
+    expect(calls).toHaveLength(2);
+  });
+
+  it('shares one refresh between callers that find the copy stale', async () => {
+    const { client, calls, advance } = setup([
+      async () => respond(manifest(1)),
+      async () => respond(manifest(2)),
+    ]);
+    await client.get();
+    advance(31_000);
+    const [first, second] = await Promise.all([client.get(), client.get()]);
+    expect([first.rev, second.rev]).toEqual([2, 2]);
+    expect(calls).toHaveLength(2);
   });
 
   it('shares one request between concurrent callers', async () => {
@@ -87,9 +110,37 @@ describe('createManifestClient', () => {
     ]);
     await client.get();
     advance(31_000);
-    await client.get();
-    await vi.waitFor(() => expect(errors).toHaveLength(1));
     expect((await client.get()).rev).toBe(1);
+    expect(errors).toHaveLength(1);
+  });
+
+  it('keeps the last good copy when a refresh is slow', async () => {
+    const { client, advance, errors } = setup([async () => respond(manifest(1)), hang], {
+      timeoutMs: 20,
+    });
+    await client.get();
+    advance(31_000);
+    expect((await client.get()).rev).toBe(1);
+    expect(errors).toHaveLength(1);
+  });
+
+  it('serves the last good copy without asking again until a retry is due', async () => {
+    const { client, calls, advance } = setup([
+      async () => respond(manifest(1)),
+      async () => {
+        throw new Error('network down');
+      },
+      async () => respond(manifest(2)),
+    ]);
+    await client.get();
+    advance(31_000);
+    await client.get();
+    advance(1_000);
+    expect((await client.get()).rev).toBe(1);
+    expect(calls).toHaveLength(2);
+    advance(5_000);
+    expect((await client.get()).rev).toBe(2);
+    expect(calls).toHaveLength(3);
   });
 
   it('waits a few seconds before retrying after a failure', async () => {
@@ -107,16 +158,7 @@ describe('createManifestClient', () => {
   });
 
   it('gives up on a slow Worker', async () => {
-    const client = createManifestClient({
-      site: SITE,
-      endpoint: 'https://ab.example.com',
-      timeoutMs: 20,
-      logger: { warn: () => undefined },
-      fetch: ((_input: RequestInfo | URL, init?: RequestInit) =>
-        new Promise<Response>((_resolve, reject) => {
-          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
-        })) as typeof fetch,
-    });
+    const { client } = setup([hang], { timeoutMs: 20 });
     expect((await client.get()).experiments).toEqual([]);
   });
 
