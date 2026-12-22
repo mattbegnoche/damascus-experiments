@@ -1,0 +1,7 @@
+/*
+ * Everything @damascus/ui draws with: the tokens for light and dark, the base
+ * rules and every component's styles. Import it once at the app root.
+ */
+
+@import "./tokens/tokens.css";
+@import "./styles/base.css";

@@ -6,3 +6,4 @@
 
 export type { ClassValue } from './internal/cx';
 export { cx } from './internal/cx';
+export { SERIES_COLORS, SERIES_FALLBACK_COLOR, seriesColor } from './tokens/series';

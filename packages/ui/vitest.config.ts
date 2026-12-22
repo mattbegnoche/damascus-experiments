@@ -5,6 +5,8 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['test/**/*.test.{ts,tsx}'],
     setupFiles: ['test/setup.ts'],
+    // Vitest blanks CSS by default. The token tests read stylesheets as text (`?raw`).
+    css: { include: [/\.css\?raw$/] },
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
