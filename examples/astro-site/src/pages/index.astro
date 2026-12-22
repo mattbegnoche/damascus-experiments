@@ -1,0 +1,22 @@
+---
+import Experiment from '@damascus/astro/Experiment.astro';
+import Variant from '@damascus/astro/Variant.astro';
+import Layout from '../layouts/Layout.astro';
+
+// Tests run on pages rendered on demand: each visitor's variant is picked per request.
+export const prerender = false;
+---
+
+<Layout title="Damascus demo: Astro">
+  <Experiment id="homepage-hero">
+    <Variant name="a">
+      <h1 data-testid="headline">Furniture built to outlast trends</h1>
+    </Variant>
+    <Variant name="b">
+      <h1 data-testid="headline">Solid wood, delivered in two weeks</h1>
+    </Variant>
+  </Experiment>
+  <p>Tables, chairs and shelves made to order from North American hardwoods.</p>
+  <button type="button" data-dx-goal="hero-cta">Shop the collection</button>
+  <p><a href="/static">A prerendered page</a></p>
+</Layout>

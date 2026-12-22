@@ -1,0 +1,17 @@
+{
+  "name": "@damascus/example-astro",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A demo Astro site with a Damascus test on its home page.",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "start": "node dist/server/entry.mjs"
+  },
+  "dependencies": {
+    "@astrojs/node": "11.2.1",
+    "@damascus/astro": "workspace:*",
+    "astro": "7.5.2"
+  }
+}

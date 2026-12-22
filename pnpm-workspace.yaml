@@ -1,6 +1,7 @@
 packages:
   - packages/*
   - examples/*
+  - e2e
 
 # Dependencies allowed to run install scripts. Everything else is blocked.
 allowBuilds:
