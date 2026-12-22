@@ -1,5 +1,6 @@
 import type { ManifestClient } from '@damascus/core/server';
 import { consoleLogger, createManifestClient } from '@damascus/core/server';
+import { isDevelopment } from './dev';
 import type { DamascusProxy } from './handler';
 import { createProxy, passThrough } from './handler';
 import type { DamascusOptions } from './options';
@@ -23,8 +24,11 @@ export function damascusProxy(options: DamascusOptions = {}): DamascusProxy {
     return async (request) => passThrough(request);
   }
   let client: ManifestClient | undefined;
-  return createProxy(() => {
-    client ??= createManifestClient(resolved);
-    return client;
-  });
+  return createProxy(
+    () => {
+      client ??= createManifestClient(resolved);
+      return client;
+    },
+    { isDev: isDevelopment() },
+  );
 }

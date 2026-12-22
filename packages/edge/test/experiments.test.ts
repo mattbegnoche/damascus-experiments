@@ -1,6 +1,8 @@
+import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
+import { deleteDraft, getExperiment, saveExperiment } from '../src/db/experiments';
 import type { PresentedExperiment } from '../src/routes/api/present';
-import { call, seedExperiment, seedGoal, seedSite } from './helpers';
+import { call, count, fillExperiments, seedExperiment, seedGoal, seedSite } from './helpers';
 
 async function draft(overrides: Record<string, unknown> = {}) {
   const { siteId } = await seedSite();
@@ -108,6 +110,55 @@ describe('experiments', () => {
     const second = await draft();
     await act(second.experimentId, 'launch');
     expect((await call('DELETE', `/api/experiments/${second.experimentId}`)).status).toBe(409);
+  });
+
+  it('refuses a change saved from an outdated copy, and logs nothing for it', async () => {
+    const { experimentId } = await draft();
+    const current = await getExperiment(env.DB, experimentId);
+    if (!current) {
+      throw new Error('The draft should exist');
+    }
+    const outdated = { ...current, updatedAt: '2020-01-01T00:00:00.000Z' };
+    const logged = () =>
+      count('SELECT COUNT(*) AS n FROM activity WHERE subject = ?', experimentId);
+    const before = await logged();
+    await expect(
+      saveExperiment(
+        env.DB,
+        outdated,
+        { name: 'Lost update' },
+        { action: 'experiment.updated' },
+        new Date().toISOString(),
+      ),
+    ).rejects.toMatchObject({ status: 409, code: 'conflict' });
+    expect(await logged()).toBe(before);
+    const reply = await call<PresentedExperiment>('GET', `/api/experiments/${experimentId}`);
+    expect(reply.body.data.name).toBe('Homepage hero');
+  });
+
+  it('deletes nothing, and logs nothing, for a draft launched in the meantime', async () => {
+    const { experimentId } = await draft();
+    const asDraft = await getExperiment(env.DB, experimentId);
+    if (!asDraft) {
+      throw new Error('The draft should exist');
+    }
+    await act(experimentId, 'launch');
+    expect(await deleteDraft(env.DB, asDraft, new Date().toISOString())).toBe(false);
+    expect((await call('GET', `/api/experiments/${experimentId}`)).status).toBe(200);
+    expect(
+      await count(
+        "SELECT COUNT(*) AS n FROM activity WHERE subject = ? AND action = 'experiment.deleted'",
+        experimentId,
+      ),
+    ).toBe(0);
+  });
+
+  it('refuses to launch a test past the 100 a site can serve at once', async () => {
+    const { siteId, experimentId } = await draft();
+    await fillExperiments(siteId, 'running', 100);
+    const reply = await act(experimentId, 'launch');
+    expect(reply.status).toBe(409);
+    expect(reply.body.error?.code).toBe('limit_reached');
   });
 
   it('starts a new period when the split of a running test changes, not for a rename', async () => {

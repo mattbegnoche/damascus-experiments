@@ -52,6 +52,22 @@ describe('damascus()', () => {
     expect(plugin?.name).toBe('damascus:config');
   });
 
+  it.each([
+    ['dev', true],
+    ['build', false],
+    ['preview', false],
+  ] as const)('tells the middleware whether it runs under astro %s', (command, isDev) => {
+    const setup = { command, addMiddleware: vi.fn(), injectScript: vi.fn(), updateConfig: vi.fn() };
+    damascus({ site: SITE, endpoint: ENDPOINT }).hooks['astro:config:setup']?.(
+      setup as unknown as SetupParams,
+    );
+    const [plugin] = setup.updateConfig.mock.calls[0]?.[0].vite.plugins ?? [];
+    expect(plugin?.load(`\0${CONFIG_MODULE_ID}`)).toBe(
+      `export default {"site":"${SITE}","endpoint":"${ENDPOINT}","isDev":${isDev}};`,
+    );
+    expect(setup.injectScript).toHaveBeenCalledWith('page', expect.not.stringContaining('isDev'));
+  });
+
   it('types Astro.locals.damascus', () => {
     const done = { injectTypes: vi.fn() };
     damascus({ site: SITE, endpoint: ENDPOINT }).hooks['astro:config:done']?.(
@@ -72,11 +88,11 @@ describe('damascus()', () => {
 
 describe('config module', () => {
   it('serves the options as a virtual module', () => {
-    const plugin = configModule({ site: SITE, endpoint: ENDPOINT });
+    const plugin = configModule({ site: SITE, endpoint: ENDPOINT, isDev: false });
     const resolved = plugin.resolveId(CONFIG_MODULE_ID);
     expect(resolved).toBe(`\0${CONFIG_MODULE_ID}`);
     expect(plugin.load(resolved ?? '')).toBe(
-      `export default {"site":"${SITE}","endpoint":"${ENDPOINT}"};`,
+      `export default {"site":"${SITE}","endpoint":"${ENDPOINT}","isDev":false};`,
     );
     expect(plugin.resolveId('./other')).toBeUndefined();
     expect(plugin.load('./other')).toBeUndefined();

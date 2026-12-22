@@ -26,16 +26,23 @@ interface ActivityRow {
 
 const MAX_ACTIVITY = 200;
 
+export interface ActivityOptions {
+  /** Record the entry only if the statement just before it in the batch changed a row. */
+  readonly onlyIfChanged?: boolean;
+}
+
 /** A statement to batch with the change it records, so both land or neither does. */
 export function activityStatement(
   db: D1Database,
   entry: ActivityEntry,
   now: string,
+  options: ActivityOptions = {},
 ): D1PreparedStatement {
+  const sql = options.onlyIfChanged
+    ? 'INSERT INTO activity (site_id, subject, action, detail, created_at) SELECT ?, ?, ?, ?, ? WHERE changes() > 0'
+    : 'INSERT INTO activity (site_id, subject, action, detail, created_at) VALUES (?, ?, ?, ?, ?)';
   return db
-    .prepare(
-      'INSERT INTO activity (site_id, subject, action, detail, created_at) VALUES (?, ?, ?, ?, ?)',
-    )
+    .prepare(sql)
     .bind(
       entry.siteId,
       entry.subject,

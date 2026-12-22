@@ -24,9 +24,10 @@ export default function damascus(options: DamascusOptions = {}): AstroIntegratio
   return {
     name: '@damascus/astro',
     hooks: {
-      'astro:config:setup': ({ addMiddleware, injectScript, updateConfig }) => {
+      'astro:config:setup': ({ command, addMiddleware, injectScript, updateConfig }) => {
         const resolved = resolveOptions(options);
-        updateConfig({ vite: { plugins: [configModule(resolved)] } });
+        const config = { ...resolved, isDev: command === 'dev' };
+        updateConfig({ vite: { plugins: [configModule(config)] } });
         addMiddleware({ entrypoint: '@damascus/astro/middleware', order: 'pre' });
         injectScript(
           'page',

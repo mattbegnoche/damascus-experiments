@@ -6,7 +6,10 @@ import { buildSnapshot, SNAPSHOT_VERSION } from './snapshot';
 const MEMORY_TTL_MS = 30_000;
 const KV_CACHE_TTL_SECONDS = 60;
 const MAX_MEMORY_ENTRIES = 1_000;
+/** How often one isolate may go to D1 for a site whose events its cache can't place. */
+const RELOAD_INTERVAL_MS = 10_000;
 const memory = new Map<string, { readonly snapshot: SiteSnapshot | null; readonly at: number }>();
+const reloadedAt = new Map<string, number>();
 
 function kvKey(siteId: string): string {
   return `snapshot:${siteId}`;
@@ -34,7 +37,8 @@ export function isSiteId(value: string): boolean {
 /**
  * A site's snapshot: from memory (30 s), then KV, then rebuilt from D1. A site
  * that doesn't exist is remembered as missing too, so bad keys can't make the
- * Worker query D1 on every request.
+ * Worker query D1 on every request. When memory expires, it is kept over a KV
+ * copy that is older, as the copy cached in front of KV can be.
  */
 export async function getSnapshot(
   env: Env,
@@ -50,8 +54,10 @@ export async function getSnapshot(
     cacheTtl: KV_CACHE_TTL_SECONDS,
   });
   if (isCurrent(stored)) {
-    remember(siteId, stored, now);
-    return stored;
+    const kept =
+      hit?.snapshot && hit.snapshot.manifest.rev > stored.manifest.rev ? hit.snapshot : stored;
+    remember(siteId, kept, now);
+    return kept;
   }
   const built = await buildSnapshot(env.DB, siteId);
   if (built) {
@@ -73,7 +79,34 @@ export async function refreshSnapshot(env: Env, siteId: string): Promise<SiteSna
   return built;
 }
 
+/**
+ * Rebuilds a site's snapshot from D1 for events the cached one can't place,
+ * such as a test launched or moved to a new period moments ago through another
+ * isolate. Each isolate does this at most once every 10 seconds per site, so
+ * forged events can't each cost a D1 query. Only memory is updated: KV already
+ * holds the change, and it's the copies cached in front of KV that lag. Null
+ * when a reload isn't due yet, or the site is gone.
+ */
+export async function reloadSnapshot(
+  env: Env,
+  siteId: string,
+  now: number = Date.now(),
+): Promise<SiteSnapshot | null> {
+  const last = reloadedAt.get(siteId);
+  if (last !== undefined && now - last < RELOAD_INTERVAL_MS) {
+    return null;
+  }
+  if (reloadedAt.size >= MAX_MEMORY_ENTRIES) {
+    reloadedAt.clear();
+  }
+  reloadedAt.set(siteId, now);
+  const built = await buildSnapshot(env.DB, siteId, now);
+  remember(siteId, built, now);
+  return built;
+}
+
 /** For tests: forget everything held in memory. */
 export function clearSnapshotMemory(): void {
   memory.clear();
+  reloadedAt.clear();
 }

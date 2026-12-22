@@ -56,6 +56,46 @@ describe('analyze', () => {
     expect(chances.reduce((sum, value) => sum + value, 0)).toBeCloseTo(1, 9);
   });
 
+  it('leaves a variant at 0% out of the comparison and the verdict', () => {
+    const result = analyze({
+      variants: [
+        { key: 'a', weight: 50, visitors: 20_000, conversions: 1_000 },
+        { key: 'b', weight: 50, visitors: 20_000, conversions: 1_300 },
+        { key: 'c', weight: 0, visitors: 0, conversions: 0 },
+      ],
+      startedAt,
+      now,
+    });
+    expect(result.verdict).toMatchObject({
+      status: 'winner',
+      leader: 'b',
+      minConversions: 1_000,
+      shouldStop: true,
+    });
+    expect(result.variants[2]).toMatchObject({
+      key: 'c',
+      chanceToBeatControl: null,
+      chanceToBeBest: null,
+      upliftInterval: null,
+    });
+    expect(result.variants[1]?.chanceToBeatControl).toBeGreaterThan(0.99);
+    expect(result.variants.every((variant) => variant.chanceToBeBest === null)).toBe(true);
+    expect(result.srm.mismatch).toBe(false);
+  });
+
+  it('keeps control in the comparison even at 0%', () => {
+    const result = analyze({
+      variants: [
+        { key: 'a', weight: 0, visitors: 0, conversions: 0 },
+        { key: 'b', weight: 100, visitors: 5_000, conversions: 400 },
+      ],
+      startedAt,
+      now,
+    });
+    expect(result.verdict.status).toBe('waiting');
+    expect(result.variants[1]?.chanceToBeatControl).not.toBeNull();
+  });
+
   it('leaves chance to be best out for two variants', () => {
     const result = analyze({
       variants: [

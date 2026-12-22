@@ -21,6 +21,8 @@ function context(url: string, options: ContextOptions = {}): APIContext {
 }
 
 const client = (value = manifest()): ManifestClient => ({ get: vi.fn(async () => value) });
+const euClient = (): ManifestClient =>
+  client(manifest({ settings: { consent: 'eu', gpc: true, excludeBots: true } }));
 const page =
   (headers: Record<string, string> = {}): MiddlewareNext =>
   async () =>
@@ -90,7 +92,7 @@ describe('Damascus middleware', () => {
   });
 
   it("asks for consent where Netlify's geo says it's needed", async () => {
-    const eu = client(manifest({ settings: { consent: 'eu', gpc: true, excludeBots: true } }));
+    const eu = euClient();
     const netlify = {
       context: {
         geo: { country: { code: 'DE' }, subdivision: { code: 'BE' }, timezone: 'Europe/Berlin' },
@@ -109,6 +111,25 @@ describe('Damascus middleware', () => {
       'dx_vid=; Path=/; Max-Age=0; SameSite=Lax; Secure',
     );
     expect(response.headers.get('x-dx-variants')).toBe('homepage-hero=a');
+  });
+
+  it('asks for consent when the host sends no country, even on localhost', async () => {
+    const eu = euClient();
+    const ctx = context('http://localhost:4321/');
+    const response = (await createMiddleware(() => eu)(ctx, page())) as Response;
+    expect(ctx.locals.damascus).toEqual({
+      assignments: { 'homepage-hero': { variant: 'a', period: 1, counted: false, forced: false } },
+      vid: null,
+    });
+    expect(response.headers.get('set-cookie')).toBeNull();
+  });
+
+  it('runs tests without a country under astro dev', async () => {
+    const eu = euClient();
+    const ctx = context('http://localhost:4321/');
+    const response = (await createMiddleware(() => eu, { isDev: true })(ctx, page())) as Response;
+    expect(ctx.locals.damascus?.assignments['homepage-hero']).toMatchObject({ counted: true });
+    expect(response.headers.get('set-cookie')).toMatch(/^dx_vid=[\w-]+; Path=\/;/);
   });
 
   it('shows bots control without a cookie', async () => {

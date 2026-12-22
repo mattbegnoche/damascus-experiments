@@ -10,10 +10,10 @@ export interface ExposureIntent {
   readonly variant: string;
 }
 
+/** A conversion lands in the period D1 says is current, for a visitor exposed in it. */
 export interface ConversionIntent {
   readonly kind: 'conversion';
   readonly experimentId: string;
-  readonly period: number;
   readonly goalId: string;
   readonly goalKey: string;
   readonly value: number;
@@ -30,13 +30,34 @@ function runningExperiment(snapshot: SiteSnapshot, key: string): ManifestExperim
 }
 
 /**
+ * Whether the snapshot may be older than the page that sent the batch: an
+ * exposure for a test it doesn't have running, for a later period than it
+ * knows, or for a visitor outside the traffic share it knows (traffic can rise
+ * without a new period), or a conversion for a goal it doesn't know.
+ */
+export function mayBeStale(snapshot: SiteSnapshot, batch: EventBatch): boolean {
+  return batch.e.some((event) => {
+    if (event.t === 'c') {
+      return snapshot.goalIds[event.g] === undefined;
+    }
+    const experiment = runningExperiment(snapshot, event.k);
+    return (
+      experiment === undefined ||
+      event.p > experiment.period ||
+      !inTraffic(experiment.key, batch.v, experiment.traffic)
+    );
+  });
+}
+
+/**
  * Which events in a batch to store. An exposure must name a running test, its
  * current period and the variant this visitor really gets; anything else is a
  * stale tab or a forged event. Conversions go to every running test that
  * measures the goal, and the database drops them unless the visitor saw it.
+ * Exposures come first, so a conversion listed before its exposure still finds it.
  */
 export function planEvents(snapshot: SiteSnapshot, batch: EventBatch): Intent[] {
-  return batch.e.flatMap((event): Intent[] => {
+  const intents = batch.e.flatMap((event): Intent[] => {
     if (event.t === 'x') {
       const experiment = runningExperiment(snapshot, event.k);
       const experimentId = snapshot.experimentIds[event.k];
@@ -73,7 +94,6 @@ export function planEvents(snapshot: SiteSnapshot, batch: EventBatch): Intent[] 
         {
           kind: 'conversion',
           experimentId,
-          period: experiment.period,
           goalId,
           goalKey: goal.key,
           value: event.n ?? goal.value ?? 0,
@@ -82,6 +102,10 @@ export function planEvents(snapshot: SiteSnapshot, batch: EventBatch): Intent[] 
       ];
     });
   });
+  return [
+    ...intents.filter((intent) => intent.kind === 'exposure'),
+    ...intents.filter((intent) => intent.kind === 'conversion'),
+  ];
 }
 
 const LOCAL_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', '[::1]']);

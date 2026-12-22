@@ -26,7 +26,6 @@ export const RULE_FIELDS = [
   'hour',
   'weekday',
   'visitor_type',
-  'visits',
 ] as const;
 
 export const RULE_OPS = [

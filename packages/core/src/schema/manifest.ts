@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MANIFEST_VERSION } from '../constants';
+import { MANIFEST_VERSION, MAX_MANIFEST_EXPERIMENTS, MAX_MANIFEST_GOALS } from '../constants';
 import { audienceSchema } from './audience';
 import { idSchema, keySchema, variantKeySchema } from './common';
 import { MAX_VARIANTS } from './experiment';
@@ -8,9 +8,6 @@ import { pageMatchSchema } from './page';
 import { siteSettingsSchema } from './site';
 
 export { MANIFEST_VERSION };
-
-const MAX_MANIFEST_EXPERIMENTS = 100;
-const MAX_MANIFEST_GOALS = 200;
 
 /** The statuses a manifest carries. Drafts and archived tests are left out, so they show control. */
 export const MANIFEST_STATUSES = ['running', 'paused', 'completed'] as const;

@@ -15,6 +15,13 @@ const VISITOR_COOKIE = /^dx_vid=[A-Za-z0-9_-]{16,64}; Path=\/; Max-Age=31536000;
 const FLUSH_MS = 1_000;
 const NEW_VISITORS = 200;
 const VISITORS_PER_ROUND = 25;
+/**
+ * The demo site asks visitors from the EU, the UK and Switzerland for consent
+ * first, and a production server asks anyone whose country it can't tell. So
+ * every visitor here comes from the US, by Cloudflare's geo header, unless a
+ * test says otherwise.
+ */
+const FROM_US = { 'cf-ipcountry': 'US' } as const;
 
 interface Batch {
   readonly e: ReadonlyArray<Readonly<Record<string, unknown>>>;
@@ -36,9 +43,26 @@ interface Results {
 }
 
 const test = base.extend<{ site: APIRequestContext }>({
+  /**
+   * A browser tab whose requests to the example site come from the US. Only
+   * those: a new header on requests to the Worker would need CORS approval. A
+   * route the test adds later wins over this one.
+   */
+  page: async ({ page, baseURL }, use) => {
+    const origin = new URL(baseURL ?? '').origin;
+    await page.route(
+      (url) => url.origin === origin,
+      (route) => route.continue({ headers: { ...route.request().headers(), ...FROM_US } }),
+    );
+    await use(page);
+  },
   /** Requests to the example site as a browser would send them, with one cookie jar. */
   site: async ({ playwright, baseURL, userAgent }, use) => {
-    const site = await playwright.request.newContext({ baseURL, userAgent });
+    const site = await playwright.request.newContext({
+      baseURL,
+      userAgent,
+      extraHTTPHeaders: FROM_US,
+    });
     await use(site);
     await site.dispose();
   },
@@ -120,7 +144,9 @@ test('a visitor keeps their variant, and new visitors split about evenly', async
   for (let round = 0; round < NEW_VISITORS / VISITORS_PER_ROUND; round++) {
     const batch = await Promise.all(
       Array.from({ length: VISITORS_PER_ROUND }, async () => {
-        const response = await fetch(`${baseURL}/`, { headers: { 'user-agent': userAgent ?? '' } });
+        const response = await fetch(`${baseURL}/`, {
+          headers: { 'user-agent': userAgent ?? '', ...FROM_US },
+        });
         return variantIn(await response.text());
       }),
     );

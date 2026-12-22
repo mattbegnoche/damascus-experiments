@@ -1,6 +1,7 @@
+import type { EventBatch } from '@damascus/core';
 import { pickVariant } from '@damascus/core';
 import { describe, expect, it } from 'vitest';
-import { isAllowedOrigin, planEvents } from '../src/events/plan';
+import { isAllowedOrigin, mayBeStale, planEvents } from '../src/events/plan';
 import type { SiteSnapshot } from '../src/snapshot';
 import { VID } from './helpers';
 
@@ -98,7 +99,6 @@ describe('planEvents', () => {
       {
         kind: 'conversion',
         experimentId: 'exp_hero00000000000000',
-        period: 3,
         goalId: 'goal_buy00000000000000',
         goalKey: 'buy',
         value: 20,
@@ -107,13 +107,59 @@ describe('planEvents', () => {
       {
         kind: 'conversion',
         experimentId: 'exp_hero00000000000000',
-        period: 3,
         goalId: 'goal_cta00000000000000',
         goalKey: 'cta',
         value: 3,
         isRepeatable: false,
       },
     ]);
+  });
+});
+
+describe('planEvents order', () => {
+  it('lists exposures before conversions, whatever order the batch uses', () => {
+    const intents = planEvents(snapshot, {
+      s: snapshot.manifest.site,
+      v: VID,
+      e: [
+        { t: 'c', g: 'cta' },
+        { t: 'x', k: 'hero', b: real, p: 3 },
+      ],
+    });
+    expect(intents.map((intent) => intent.kind)).toEqual(['exposure', 'conversion']);
+  });
+});
+
+describe('mayBeStale', () => {
+  const batch = (e: EventBatch['e']): EventBatch => ({ s: snapshot.manifest.site, v: VID, e });
+
+  it('trusts the snapshot for events it can place, even rejected ones', () => {
+    expect(mayBeStale(snapshot, batch([{ t: 'x', k: 'hero', b: real, p: 3 }]))).toBe(false);
+    expect(mayBeStale(snapshot, batch([{ t: 'x', k: 'hero', b: real, p: 2 }]))).toBe(false);
+    expect(
+      mayBeStale(snapshot, batch([{ t: 'x', k: 'hero', b: real === 'a' ? 'b' : 'a', p: 3 }])),
+    ).toBe(false);
+    expect(mayBeStale(snapshot, batch([{ t: 'c', g: 'cta' }]))).toBe(false);
+  });
+
+  it('doubts it for a later period, a test it lacks, or a goal it lacks', () => {
+    expect(mayBeStale(snapshot, batch([{ t: 'x', k: 'hero', b: real, p: 4 }]))).toBe(true);
+    expect(mayBeStale(snapshot, batch([{ t: 'x', k: 'paused', b: 'a', p: 1 }]))).toBe(true);
+    expect(mayBeStale(snapshot, batch([{ t: 'x', k: 'new-test', b: 'a', p: 1 }]))).toBe(true);
+    expect(mayBeStale(snapshot, batch([{ t: 'c', g: 'signup' }]))).toBe(true);
+  });
+
+  it('doubts it for a visitor outside the traffic share it knows', () => {
+    const noTraffic: SiteSnapshot = {
+      ...snapshot,
+      manifest: {
+        ...snapshot.manifest,
+        experiments: snapshot.manifest.experiments.map((experiment) =>
+          experiment.key === 'hero' ? { ...experiment, traffic: 0 } : experiment,
+        ),
+      },
+    };
+    expect(mayBeStale(noTraffic, batch([{ t: 'x', k: 'hero', b: real, p: 3 }]))).toBe(true);
   });
 });
 

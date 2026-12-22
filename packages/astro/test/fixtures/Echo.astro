@@ -1,0 +1,19 @@
+---
+/** A page that echoes a value into an attribute, as a UTM field would. */
+import Experiment from '../../components/Experiment.astro';
+import Variant from '../../components/Variant.astro';
+
+interface Props {
+  campaign: string;
+}
+---
+
+<main>
+  <Experiment id="homepage-hero">
+    <Variant name="a">
+      <input type="hidden" name="utm_campaign" value={Astro.props.campaign} />
+      <h1>Control headline</h1>
+    </Variant>
+    <Variant name="b"><h1>Bold headline</h1></Variant>
+  </Experiment>
+</main>

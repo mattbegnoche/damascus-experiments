@@ -57,16 +57,25 @@ export function passThrough(request: NextRequest): NextResponse {
   return respond(request, null);
 }
 
+export interface ProxySettings {
+  /** True under `next dev`, where no host tells the site a visitor's country. */
+  readonly isDev: boolean;
+}
+
 /**
  * Picks each visitor's variants for the requested page. Trouble here never
  * breaks a page: it renders as if there were no tests.
  */
-export function createProxy(getClient: () => ManifestClient): DamascusProxy {
+export function createProxy(
+  getClient: () => ManifestClient,
+  settings: ProxySettings = { isDev: false },
+): DamascusProxy {
   return async (request) => {
     try {
       const decision = assignForRequest(await getClient().get(), {
         url: request.url,
         headers: request.headers,
+        isDev: settings.isDev,
       });
       return respond(request, decision);
     } catch (error) {

@@ -28,3 +28,9 @@ export const MAX_BATCH_BYTES = 8 * 1024;
 export const MAX_EVENT_PATH_LENGTH = 512;
 /** The largest value a goal or a conversion may carry. */
 export const MAX_CONVERSION_VALUE = 1_000_000_000;
+/**
+ * The most tests and goals one manifest carries. SDKs reject a bigger
+ * manifest, so the Worker refuses launches and new goals past these.
+ */
+export const MAX_MANIFEST_EXPERIMENTS = 100;
+export const MAX_MANIFEST_GOALS = 200;

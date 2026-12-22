@@ -122,7 +122,7 @@ Other actions are `pause`, `resume`, `archive`, and `winner` with a body of `{"v
 - **Traffic** (`traffic`): the share of visitors in the test, from 0 to 100. Default 100.
 - **Audience** (`audience`): rules on country, device, browser, language, referrer, UTM tags, new or returning visitors and more, all or any matching.
 - **Goals** (`type`, with its `settings`): `click` (a `selector`, or `data-dx-goal="key"` on the element), `submit` (a form), `pageview`, `scroll` (`depth` 25, 50, 75, 90 or 100), `time` (`seconds` on the page, counted only while the tab is visible unless `activeOnly` is false) and `code` (`event`, sent by `convert('event')` in your own code). Most types take a `page` to limit them to some pages. Each goal counts `once` per visitor (the default) or `every` time.
-- **Consent** (site `settings.consent`): `none`, `eu` (ask in the EU, the EEA, the UK and Switzerland), or `all`. With `gpc`, a browser's Global Privacy Control signal counts as no.
+- **Consent** (site `settings.consent`): `none`, `eu` (ask in the EU, the EEA, the UK and Switzerland), or `all`. For `eu`, the visitor's country comes from your host: Cloudflare's `cf-ipcountry` header, Vercel's `x-vercel-ip-country`, or Netlify's geo data. A host that gives no country can't tell an EU visitor from anyone else, so `eu` then asks everyone, except under `astro dev` and `next dev`. With `gpc`, a browser's Global Privacy Control signal counts as no.
 
 ## 7. Add Damascus to your site
 
@@ -259,6 +259,9 @@ To change them, edit `ratelimits` in `packages/edge/wrangler.jsonc` and deploy a
 
 - Tests run only on pages rendered on demand. A prerendered page shows the control and sets no cookie. Prebuilt static variants are planned.
 - Only A/B tests for now: no split URL or multivariate tests.
+- A site serves up to 100 tests at once (running, paused, or finished with a winner) and has up to 200 goals. Launching or adding past that returns 409 `limit_reached`: archive finished tests, or delete goals you no longer use.
+- When two changes to the same test arrive at the same moment, one of them returns 409 `conflict`. Send it again.
+- Visitors' countries come from geo headers, which only your host should set. If your site's server takes requests straight from the internet, without Cloudflare, Vercel or Netlify in front, a visitor can send `cf-ipcountry` themselves and pick their own country. That changes only what they see: whether they're asked for consent, and which audience rules match them.
 - Audience rules are checked on every request, not stored. A visitor who stops matching sees the control from then on, and the exposure they already had still counts.
 - A once-only goal counts again after the visitor's next new exposure, for example when a changed split starts a new period.
 - A `submit` goal with `successOnly` waits for Webflow's success message on Webflow forms. On other forms it counts when the browser submits the form, after its own validation passes.

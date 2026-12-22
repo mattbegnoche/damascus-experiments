@@ -26,6 +26,8 @@ export interface RequestInput {
   /** Geo data from the framework adapter, such as Netlify's context.geo. Wins over headers. */
   readonly geo?: Geo;
   readonly now?: Date;
+  /** The site runs in `astro dev` or `next dev`: an unknown country doesn't block testing. */
+  readonly isDev?: boolean;
 }
 
 export interface RequestDecision {
@@ -38,12 +40,6 @@ export interface RequestDecision {
   readonly isBot: boolean;
   /** Headers to set on the response. Empty for pages without tests. */
   readonly headers: Readonly<Record<string, string>>;
-}
-
-const LOCAL_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', '[::1]']);
-
-export function isLocalHost(hostname: string): boolean {
-  return LOCAL_HOSTS.has(hostname) || hostname.endsWith('.localhost');
 }
 
 function decide(
@@ -80,7 +76,7 @@ export function assignForRequest(manifest: Manifest, input: RequestInput): Reque
   const consent = decideConsent({
     settings: manifest.settings,
     country: geo.country,
-    isLocal: isLocalHost(url.hostname),
+    isDev: input.isDev === true,
     cookie: cookies[CONSENT_COOKIE],
     gpc: input.headers.get('sec-gpc') === '1',
   });

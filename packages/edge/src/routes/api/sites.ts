@@ -1,4 +1,5 @@
 import type { ExperimentStatus } from '@damascus/core';
+import { MAX_MANIFEST_GOALS } from '@damascus/core';
 import {
   EXPERIMENT_STATUSES,
   experimentInputSchema,
@@ -10,7 +11,7 @@ import {
 import { Hono } from 'hono';
 import { listActivity } from '../../db/activity';
 import { createExperiment, listExperiments } from '../../db/experiments';
-import { createGoal, listGoals } from '../../db/goals';
+import { countGoals, createGoal, listGoals } from '../../db/goals';
 import { createSite, deleteSite, listSites, updateSite } from '../../db/sites';
 import { getWorkspace } from '../../db/workspaces';
 import { success, successList } from '../../envelope';
@@ -72,7 +73,15 @@ export const siteRoutes = new Hono<AppEnv>()
   })
   .post('/:siteId/goals', async (c) => {
     const site = await requireSite(c);
-    const goal = await createGoal(c.env.DB, site.id, await readJson(c, goalInputSchema), nowIso());
+    const input = await readJson(c, goalInputSchema);
+    if ((await countGoals(c.env.DB, site.id)) >= MAX_MANIFEST_GOALS) {
+      throw new ApiError(
+        409,
+        'limit_reached',
+        `A site can have ${MAX_MANIFEST_GOALS} goals. Delete goals you no longer use to add more.`,
+      );
+    }
+    const goal = await createGoal(c.env.DB, site.id, input, nowIso());
     await refreshSnapshot(c.env, site.id);
     return success(c, goal, 201);
   })

@@ -1,7 +1,7 @@
 /** Server-side helpers shared by the Astro and Next.js SDKs. */
 
 export type { RequestDecision, RequestInput } from './assign-request';
-export { assignForRequest, isLocalHost } from './assign-request';
+export { assignForRequest } from './assign-request';
 export { isBot } from './bot';
 export type { ConsentDecision, ConsentInput, ConsentReason } from './consent';
 export { decideConsent } from './consent';

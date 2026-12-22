@@ -28,12 +28,20 @@ function withDecision(response: Response, decision: RequestDecision): Response {
   return new Response(response.body, { status, statusText, headers });
 }
 
+export interface MiddlewareSettings {
+  /** True under `astro dev`, where no host tells the site a visitor's country. */
+  readonly isDev: boolean;
+}
+
 /**
  * Picks each visitor's variants on pages rendered on demand and leaves them in
  * `Astro.locals.damascus`. Prerendered pages are skipped. Trouble here never
  * breaks a page: it renders as if there were no tests.
  */
-export function createMiddleware(getClient: () => ManifestClient): MiddlewareHandler {
+export function createMiddleware(
+  getClient: () => ManifestClient,
+  settings: MiddlewareSettings = { isDev: false },
+): MiddlewareHandler {
   return async (context, next) => {
     if (context.isPrerendered) {
       return next();
@@ -44,6 +52,7 @@ export function createMiddleware(getClient: () => ManifestClient): MiddlewareHan
         url: context.url,
         headers: context.request.headers,
         geo: netlifyGeo(context.locals),
+        isDev: settings.isDev,
       });
     } catch (error) {
       consoleLogger.warn('could not pick variants; rendering without tests', error);

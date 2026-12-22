@@ -5,7 +5,7 @@ import { decideConsent } from '../../src/server/consent';
 const input = (overrides: Partial<ConsentInput>): ConsentInput => ({
   settings: { consent: 'eu', gpc: true, excludeBots: true },
   country: 'US',
-  isLocal: false,
+  isDev: false,
   cookie: undefined,
   gpc: false,
   ...overrides,
@@ -20,9 +20,10 @@ describe('decideConsent', () => {
     expect(decideConsent(input({ country }))).toEqual({ allowed: false, reason: 'required' });
   });
 
-  it('requires consent when the country is unknown, except in local development', () => {
+  it('requires consent when the country is unknown, except in development', () => {
     expect(decideConsent(input({ country: null })).allowed).toBe(false);
-    expect(decideConsent(input({ country: null, isLocal: true })).allowed).toBe(true);
+    expect(decideConsent(input({ country: null, isDev: true })).allowed).toBe(true);
+    expect(decideConsent(input({ country: 'DE', isDev: true })).allowed).toBe(false);
   });
 
   it('never requires consent in "none" mode and always does in "all" mode', () => {

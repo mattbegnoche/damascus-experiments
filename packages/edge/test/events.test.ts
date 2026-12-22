@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers';
 import type { EventBatch } from '@damascus/core';
 import { inTraffic, pickVariant } from '@damascus/core';
 import { describe, expect, it } from 'vitest';
@@ -37,8 +38,21 @@ const conversion = (siteId: string, goal = 'cta', value?: number, vid = VID): Ev
 
 const exposures = (experimentId: string) =>
   count('SELECT COUNT(*) AS n FROM exposures WHERE experiment_id = ?', experimentId);
+const exposuresIn = (experimentId: string, period: number) =>
+  count(
+    'SELECT COUNT(*) AS n FROM exposures WHERE experiment_id = ? AND period = ?',
+    experimentId,
+    period,
+  );
 const conversions = (experimentId: string) =>
   count('SELECT COUNT(*) AS n FROM conversions WHERE experiment_id = ?', experimentId);
+
+/** Moves a running test to a new period in D1 only, the way another isolate's change looks from here. */
+async function startPeriodBehindTheCache(experimentId: string, period: number): Promise<void> {
+  await env.DB.prepare('UPDATE experiments SET period = ?, period_started_at = ? WHERE id = ?')
+    .bind(period, new Date().toISOString(), experimentId)
+    .run();
+}
 
 describe('POST /e', () => {
   it('stores an exposure once per visitor and period', async () => {
@@ -138,6 +152,38 @@ describe('POST /e', () => {
     await sendEvents({ s: siteId, v: VID, e: [...exposure(siteId).e, { t: 'c', g: 'cta' }] });
     expect(await exposures(experimentId)).toBe(1);
     expect(await conversions(experimentId)).toBe(1);
+  });
+
+  it('stores exposures before conversions, in whatever order a batch lists them', async () => {
+    const { siteId, experimentId } = await seedRunningTest();
+    await sendEvents({ s: siteId, v: VID, e: [{ t: 'c', g: 'cta' }, ...exposure(siteId).e] });
+    expect(await exposures(experimentId)).toBe(1);
+    expect(await conversions(experimentId)).toBe(1);
+  });
+
+  it('checks D1 when an exposure names a period the cached snapshot has not seen', async () => {
+    const { siteId, experimentId } = await seedRunningTest();
+    await startPeriodBehindTheCache(experimentId, 2);
+    await sendEvents(exposure(siteId, VID, genuine(VID), 2));
+    expect(await exposuresIn(experimentId, 2)).toBe(1);
+  });
+
+  it('counts a conversion in the period D1 has, even when the cached snapshot is behind', async () => {
+    const { siteId, experimentId } = await seedRunningTest();
+    await startPeriodBehindTheCache(experimentId, 2);
+    // Stored through another isolate that already knew about period 2.
+    await env.DB.prepare(
+      "INSERT INTO exposures (experiment_id, period, vid, variant, device, exposed_at) VALUES (?, 2, ?, ?, 'desktop', ?)",
+    )
+      .bind(experimentId, VID, genuine(VID), new Date().toISOString())
+      .run();
+    await sendEvents(conversion(siteId));
+    expect(
+      await count(
+        'SELECT COUNT(*) AS n FROM conversions WHERE experiment_id = ? AND period = 2',
+        experimentId,
+      ),
+    ).toBe(1);
   });
 
   it('quietly ignores bots and unknown sites', async () => {

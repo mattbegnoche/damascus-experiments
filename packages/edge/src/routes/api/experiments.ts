@@ -1,7 +1,7 @@
-import { analyze } from '@damascus/core';
+import { analyze, MAX_MANIFEST_EXPERIMENTS } from '@damascus/core';
 import { declareWinnerSchema, experimentUpdateSchema } from '@damascus/core/schema';
 import { Hono } from 'hono';
-import { deleteDraft, saveExperiment } from '../../db/experiments';
+import { countServedExperiments, deleteDraft, saveExperiment } from '../../db/experiments';
 import { listGoals } from '../../db/goals';
 import type { PeriodCounts } from '../../db/results';
 import { periodCounts } from '../../db/results';
@@ -27,6 +27,17 @@ const ACTIVITY_FOR: Readonly<Record<Action, string>> = {
 
 function isAction(value: string): value is Action {
   return (ACTIONS as readonly string[]).includes(value);
+}
+
+/** SDKs reject a manifest with more tests than this, so a launch past it would turn every test off. */
+async function requireRoomToServe(db: D1Database, siteId: string): Promise<void> {
+  if ((await countServedExperiments(db, siteId)) >= MAX_MANIFEST_EXPERIMENTS) {
+    throw new ApiError(
+      409,
+      'limit_reached',
+      `A site can serve ${MAX_MANIFEST_EXPERIMENTS} tests at once, counting paused tests and finished tests whose winner is still shown. Archive finished tests to launch this one.`,
+    );
+  }
 }
 
 function goalResults(
@@ -98,7 +109,13 @@ export const experimentRoutes = new Hono<AppEnv>()
         'Only drafts can be deleted; archive a launched experiment instead',
       );
     }
-    await deleteDraft(c.env.DB, experiment, nowIso());
+    if (!(await deleteDraft(c.env.DB, experiment, nowIso()))) {
+      throw new ApiError(
+        409,
+        'conflict',
+        'This experiment changed while you were deleting it. Load it again and retry.',
+      );
+    }
     return success(c, { id: experiment.id, deleted: true });
   })
   .get('/:id/results', async (c) => {
@@ -139,6 +156,9 @@ export const experimentRoutes = new Hono<AppEnv>()
       action === 'winner' ? (await readJson(c, declareWinnerSchema)).variant : undefined;
     const now = nowIso();
     const changes = transition(experiment, action, now, winner);
+    if (action === 'launch') {
+      await requireRoomToServe(c.env.DB, experiment.siteId);
+    }
     const saved = await saveExperiment(
       c.env.DB,
       experiment,

@@ -22,7 +22,6 @@ export interface RuleContext {
   readonly hour?: number;
   readonly weekday?: number;
   readonly visitor_type?: 'new' | 'returning';
-  readonly visits?: number;
 }
 
 type FieldValue = string | number | undefined;

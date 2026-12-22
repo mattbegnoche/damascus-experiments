@@ -12,7 +12,7 @@
  * on prerendered pages everyone sees control. Every variant renders on the
  * server before one is picked, so keep side effects out of them.
  */
-import { consoleLogger, renderExperiment } from '@damascus/astro/runtime';
+import { consoleLogger, renderExperiment, variantNonce } from '@damascus/astro/runtime';
 
 interface Props {
   /** The experiment's key in Damascus, such as homepage-hero. */
@@ -22,7 +22,13 @@ interface Props {
 const slot = await Astro.slots.render('default');
 const logger = import.meta.env.DEV || Astro.isPrerendered ? consoleLogger : undefined;
 const html = renderExperiment(
-  { id: Astro.props.id, slot, locals: Astro.locals.damascus, isPrerendered: Astro.isPrerendered },
+  {
+    id: Astro.props.id,
+    slot,
+    nonce: variantNonce(Astro.locals),
+    locals: Astro.locals.damascus,
+    isPrerendered: Astro.isPrerendered,
+  },
   logger,
 );
 ---

@@ -154,6 +154,47 @@ export async function count(sql: string, ...params: unknown[]): Promise<number> 
   return row?.n ?? 0;
 }
 
+const LONG_AGO = '2020-01-01T00:00:00.000Z';
+const FILL_PAGE = JSON.stringify({ match: 'all', path: '/', ignoreQuery: true });
+const FILL_VARIANTS = JSON.stringify([
+  { key: 'a', name: 'A', weight: 50 },
+  { key: 'b', name: 'B', weight: 50 },
+]);
+
+/** Adds `total` old experiments measuring the site's `cta` goal straight to D1, as years of tests would. */
+export async function fillExperiments(
+  siteId: string,
+  status: 'running' | 'archived',
+  total: number,
+): Promise<void> {
+  const { env } = await import('cloudflare:workers');
+  const goal = await env.DB.prepare("SELECT id FROM goals WHERE site_id = ? AND key = 'cta'")
+    .bind(siteId)
+    .first<{ id: string }>();
+  if (!goal) {
+    throw new Error('Seed the cta goal before filling experiments');
+  }
+  await env.DB.prepare(
+    `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?)
+     INSERT INTO experiments (id, site_id, key, name, type, status, page, traffic, variants, primary_goal_id, created_at, updated_at)
+     SELECT 'exp_fill_' || ? || '_' || i, ?, 'fill-' || i, 'Fill ' || i, 'ab', ?, ?, 100, ?, ?, ?, ? FROM n`,
+  )
+    .bind(total, siteId, siteId, status, FILL_PAGE, FILL_VARIANTS, goal.id, LONG_AGO, LONG_AGO)
+    .run();
+}
+
+/** Adds `total` code goals to a site straight to D1. */
+export async function fillGoals(siteId: string, total: number): Promise<void> {
+  const { env } = await import('cloudflare:workers');
+  await env.DB.prepare(
+    `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?)
+     INSERT INTO goals (id, site_id, key, name, type, settings, count, created_at, updated_at)
+     SELECT 'goal_fill_' || ? || '_' || i, ?, 'fill-' || i, 'Fill ' || i, 'code', '{"event":"fill"}', 'once', ?, ? FROM n`,
+  )
+    .bind(total, siteId, siteId, LONG_AGO, LONG_AGO)
+    .run();
+}
+
 export interface Flood<R> {
   /** Requests answered before the first 429. */
   readonly allowed: number;

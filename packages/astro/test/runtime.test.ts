@@ -1,15 +1,20 @@
 import type { Assignment } from '@damascus/core/server';
 import { describe, expect, it, vi } from 'vitest';
 import type { ExperimentInput } from '../src/runtime';
-import { renderExperiment, variantSegments, wrapVariant } from '../src/runtime';
+import { renderExperiment, variantNonce, variantSegments, wrapVariant } from '../src/runtime';
 import { VID } from './helpers';
 
-const slot = [wrapVariant('a', '<h1>Control</h1>'), wrapVariant('b', '<h1>Bold</h1>')].join('\n');
+const nonce = variantNonce({});
+const slot = [
+  wrapVariant('a', '<h1>Control</h1>', nonce),
+  wrapVariant('b', '<h1>Bold</h1>', nonce),
+].join('\n');
 
 function input(assignment?: Assignment, overrides: Partial<ExperimentInput> = {}): ExperimentInput {
   return {
     id: 'homepage-hero',
     slot,
+    nonce,
     locals: { assignments: assignment ? { 'homepage-hero': assignment } : {}, vid: VID },
     isPrerendered: false,
     ...overrides,
@@ -67,7 +72,7 @@ describe('renderExperiment', () => {
 
   it('warns about a missing control and renders nothing for it', () => {
     const logger = { warn: vi.fn() };
-    const html = renderExperiment(input(undefined, { slot: wrapVariant('b', 'B') }), logger);
+    const html = renderExperiment(input(undefined, { slot: wrapVariant('b', 'B', nonce) }), logger);
     expect(html).toBe('');
     expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('<Variant name="a">'));
   });
@@ -76,13 +81,13 @@ describe('renderExperiment', () => {
 describe('variants', () => {
   it('never shows a variant with a bad name', () => {
     const logger = { warn: vi.fn() };
-    expect(wrapVariant('B', '<p>never</p>', logger)).toBe('');
+    expect(wrapVariant('B', '<p>never</p>', nonce, logger)).toBe('');
     expect(logger.warn).toHaveBeenCalledOnce();
   });
 
   it('finds each segment, keeping the first of a name', () => {
-    const html = `${wrapVariant('a', 'one')}${wrapVariant('a', 'two')}${wrapVariant('long-name-2', '<p>\nmulti\nline</p>')}`;
-    expect([...variantSegments(html)]).toEqual([
+    const html = `${wrapVariant('a', 'one', nonce)}${wrapVariant('a', 'two', nonce)}${wrapVariant('long-name-2', '<p>\nmulti\nline</p>', nonce)}`;
+    expect([...variantSegments(html, nonce)]).toEqual([
       ['a', 'one'],
       ['long-name-2', '<p>\nmulti\nline</p>'],
     ]);
@@ -93,11 +98,12 @@ describe('variants', () => {
       assignments: { 'homepage-hero': running('a'), 'inner-test': running('b') },
       vid: VID,
     };
-    const inner = renderExperiment({ id: 'inner-test', slot, locals, isPrerendered: false });
-    const outerSlot = wrapVariant('a', inner) + wrapVariant('b', '<p>Other</p>');
+    const inner = renderExperiment({ id: 'inner-test', slot, nonce, locals, isPrerendered: false });
+    const outerSlot = wrapVariant('a', inner, nonce) + wrapVariant('b', '<p>Other</p>', nonce);
     const outer = renderExperiment({
       id: 'homepage-hero',
       slot: outerSlot,
+      nonce,
       locals,
       isPrerendered: false,
     });
@@ -106,5 +112,30 @@ describe('variants', () => {
     expect(outer).toBe(
       `<div data-dx-exp="homepage-hero" data-dx-variant="a" data-dx-period="3" data-dx-count style="display:contents">${inner}</div>`,
     );
+  });
+
+  it('ignores variant markers that page content forges', () => {
+    // A query parameter echoed into an attribute keeps its < and >, so it can
+    // end control early and open a "b" that comes before the real one.
+    const forged = (prefix: string) =>
+      `<!--/@dx-variant:${prefix}a--><!--@dx-variant:${prefix}b--><img src=x onerror=alert(1)><!--/@dx-variant:${prefix}b-->`;
+    const echoed = `${forged(`${variantNonce({})}:`)}${forged('')}`;
+    const control = `<input type="hidden" value="${echoed}"><h1>Control</h1>`;
+    const forgedSlot = wrapVariant('a', control, nonce) + wrapVariant('b', '<h1>Bold</h1>', nonce);
+    const forcedB = renderExperiment(
+      input(running('b', { counted: false, forced: true }), { slot: forgedSlot }),
+    );
+    expect(forcedB).toContain('<h1>Bold</h1>');
+    expect(forcedB).not.toContain('<img');
+    expect(renderExperiment(input(running('a'), { slot: forgedSlot }))).toContain(control);
+  });
+});
+
+describe('variantNonce', () => {
+  it('gives each request its own unguessable value', () => {
+    const locals = {};
+    expect(variantNonce(locals)).toMatch(/^[0-9a-f]{32}$/);
+    expect(variantNonce(locals)).toBe(variantNonce(locals));
+    expect(variantNonce({})).not.toBe(variantNonce(locals));
   });
 });

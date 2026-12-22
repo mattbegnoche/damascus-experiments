@@ -38,6 +38,8 @@ describe('ruleSchema', () => {
 
   it('rejects unknown fields and operators', () => {
     expect(ruleSchema.safeParse({ field: 'mood', op: 'is', value: 'x' }).success).toBe(false);
+    // Nothing can count a visitor's visits yet, so a rule on it would keep everyone out.
+    expect(ruleSchema.safeParse({ field: 'visits', op: 'gt', value: 2 }).success).toBe(false);
     expect(ruleSchema.safeParse({ field: 'path', op: 'matches', value: 'x' }).success).toBe(false);
   });
 });

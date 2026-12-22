@@ -4,32 +4,58 @@ import type { DamascusLocals } from './locals';
 
 export { consoleLogger } from '@damascus/core/server';
 
-/** Each <Variant> renders between these comments; the <Experiment> around it keeps one. */
-const SEGMENT = /<!--@dx-variant:([a-z][a-z0-9-]{0,31})-->([\s\S]*?)<!--\/@dx-variant:\1-->/g;
+const nonces = new WeakMap<object, string>();
+
+/**
+ * A random value for one request, shared by its <Experiment> and <Variant>
+ * components through Astro.locals. Each <Variant> renders between comments
+ * that carry it, so markup in the page (a query parameter echoed into an
+ * attribute, say) can't pose as a variant. The comments never reach the
+ * browser: the <Experiment> around them strips them.
+ */
+export function variantNonce(locals: object): string {
+  const known = nonces.get(locals);
+  if (known) {
+    return known;
+  }
+  const nonce = crypto.randomUUID().replaceAll('-', '');
+  nonces.set(locals, nonce);
+  return nonce;
+}
+
+/** Matches each <Variant>'s comments and HTML. The nonce is hex, so it needs no escaping. */
+function segmentPattern(nonce: string): RegExp {
+  return new RegExp(
+    `<!--@dx-variant:${nonce}:([a-z][a-z0-9-]{0,31})-->([\\s\\S]*?)<!--/@dx-variant:${nonce}:\\1-->`,
+    'g',
+  );
+}
 
 export interface ExperimentInput {
   readonly id: string;
   /** The experiment's default slot, rendered: its <Variant> children. */
   readonly slot: string;
+  /** The request's variantNonce(). */
+  readonly nonce: string;
   readonly locals: DamascusLocals | undefined;
   readonly isPrerendered: boolean;
 }
 
 /** A <Variant>'s HTML, marked for its <Experiment>. A bad name is never shown. */
-export function wrapVariant(name: string, html: string, logger?: Logger): string {
+export function wrapVariant(name: string, html: string, nonce: string, logger?: Logger): string {
   if (!VARIANT_KEY_PATTERN.test(name)) {
     logger?.warn(
       `<Variant name="${name}"> is not a variant key, so it never shows. Use "a", "b" and so on.`,
     );
     return '';
   }
-  return `<!--@dx-variant:${name}-->${html}<!--/@dx-variant:${name}-->`;
+  return `<!--@dx-variant:${nonce}:${name}-->${html}<!--/@dx-variant:${nonce}:${name}-->`;
 }
 
 /** The HTML of each <Variant> in a rendered slot. The first of a name wins. */
-export function variantSegments(html: string): ReadonlyMap<string, string> {
+export function variantSegments(html: string, nonce: string): ReadonlyMap<string, string> {
   const segments = new Map<string, string>();
-  for (const [, name = '', content = ''] of html.matchAll(SEGMENT)) {
+  for (const [, name = '', content = ''] of html.matchAll(segmentPattern(nonce))) {
     if (!segments.has(name)) {
       segments.set(name, content);
     }
@@ -55,7 +81,7 @@ function marker(
  * no <Variant> here.
  */
 export function renderExperiment(input: ExperimentInput, logger?: Logger): string {
-  const segments = variantSegments(input.slot);
+  const segments = variantSegments(input.slot, input.nonce);
   const control = segments.get(CONTROL_KEY) ?? '';
   const tag = `<Experiment id="${input.id}">`;
   if (!segments.has(CONTROL_KEY)) {

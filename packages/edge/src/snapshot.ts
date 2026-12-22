@@ -1,6 +1,6 @@
 import type { GoalDefinition, Manifest, ManifestExperimentSource } from '@damascus/core';
 import { buildManifest } from '@damascus/core';
-import { listExperiments } from './db/experiments';
+import { listServedExperiments } from './db/experiments';
 import { listGoals } from './db/goals';
 import type { Goal } from './db/rows';
 import { getSite } from './db/sites';
@@ -34,10 +34,15 @@ function definitionOf(goal: Goal): GoalDefinition {
   return definition as GoalDefinition;
 }
 
-export async function buildSnapshot(db: D1Database, siteId: string): Promise<SiteSnapshot | null> {
+/** Builds a site's snapshot from D1. `now` becomes the manifest's `rev`, so newer copies win. */
+export async function buildSnapshot(
+  db: D1Database,
+  siteId: string,
+  now: number = Date.now(),
+): Promise<SiteSnapshot | null> {
   const [site, experiments, goals] = await Promise.all([
     getSite(db, siteId),
-    listExperiments(db, siteId),
+    listServedExperiments(db, siteId),
     listGoals(db, siteId),
   ]);
   if (!site) {
@@ -50,7 +55,7 @@ export async function buildSnapshot(db: D1Database, siteId: string): Promise<Sit
     primaryGoal: keyOf(experiment.primaryGoalId),
     secondaryGoals: experiment.secondaryGoalIds.map(keyOf),
   }));
-  const manifest = buildManifest(site, sources, goals.map(definitionOf));
+  const manifest = buildManifest(site, sources, goals.map(definitionOf), now);
   const served = new Set(manifest.experiments.map((experiment) => experiment.key));
   const listed = new Set(manifest.goals.map((goal) => goal.key));
   const running = sources.filter((source) => source.status === 'running');

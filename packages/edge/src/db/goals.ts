@@ -52,6 +52,14 @@ export async function listGoals(db: D1Database, siteId: string): Promise<Goal[]>
   return results.map(toGoal);
 }
 
+export async function countGoals(db: D1Database, siteId: string): Promise<number> {
+  const row = await db
+    .prepare('SELECT COUNT(*) AS n FROM goals WHERE site_id = ?')
+    .bind(siteId)
+    .first<{ n: number }>();
+  return row?.n ?? 0;
+}
+
 export async function getGoal(db: D1Database, id: string): Promise<Goal | null> {
   const row = await db.prepare('SELECT * FROM goals WHERE id = ?').bind(id).first<GoalRow>();
   return row ? toGoal(row) : null;

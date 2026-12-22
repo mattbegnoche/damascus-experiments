@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Goal } from '../src/db/rows';
-import { call, seedExperiment, seedGoal, seedSite } from './helpers';
+import { call, fillGoals, seedExperiment, seedGoal, seedSite } from './helpers';
 
 describe('goals', () => {
   it('creates, lists, replaces and deletes a goal', async () => {
@@ -62,5 +62,18 @@ describe('goals', () => {
 
   it('needs an existing site', async () => {
     expect((await call('GET', '/api/sites/site_abcdefghijklmnopqrst/goals')).status).toBe(404);
+  });
+
+  it('refuses a goal past the 200 a site can have', async () => {
+    const { siteId } = await seedSite();
+    await fillGoals(siteId, 200);
+    const reply = await call('POST', `/api/sites/${siteId}/goals`, {
+      key: 'one-more',
+      name: 'One more',
+      type: 'click',
+      settings: {},
+    });
+    expect(reply.status).toBe(409);
+    expect(reply.body.error?.code).toBe('limit_reached');
   });
 });

@@ -171,8 +171,20 @@ describe('assignForRequest', () => {
     const decision = assignForRequest(manifest([experiment()]), {
       url: new URL('http://localhost:4321/'),
       headers: new Headers({ 'user-agent': SAFARI }),
+      isDev: true,
     });
     expect(decision.consent.allowed).toBe(true);
     expect(decision.setCookie).not.toContain('Secure');
+  });
+
+  it('asks for consent when the country is unknown outside development, even on localhost', () => {
+    // Behind a reverse proxy the app can see any host, localhost included.
+    const decision = assignForRequest(manifest([experiment()]), {
+      url: new URL('http://127.0.0.1:4321/'),
+      headers: new Headers({ 'user-agent': SAFARI }),
+    });
+    expect(decision.consent).toEqual({ allowed: false, reason: 'required' });
+    expect(decision.setCookie).toBeNull();
+    expect(decision.assignments['homepage-aa']).toMatchObject({ variant: 'a', counted: false });
   });
 });

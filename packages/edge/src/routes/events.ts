@@ -5,11 +5,12 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
 import type { Intent } from '../events/plan';
-import { isAllowedOrigin, planEvents } from '../events/plan';
+import { isAllowedOrigin, mayBeStale, planEvents } from '../events/plan';
 import { intentStatement } from '../events/statements';
 import { log } from '../log';
-import { getSnapshot } from '../manifest-store';
+import { getSnapshot, reloadSnapshot } from '../manifest-store';
 import { clientIp } from '../rate-limit';
+import type { SiteSnapshot } from '../snapshot';
 import type { AppEnv } from '../types';
 
 function parseBatch(text: string): EventBatch | null {
@@ -47,8 +48,21 @@ function recordAnalytics(
 }
 
 /**
- * `POST /e`: exposures and conversions from the browser, sent with sendBeacon
- * as text/plain JSON. Bots and unknown sites get a quiet 204.
+ * Plans a batch, checking D1 first when the cached snapshot looks older than
+ * the page that sent it. The browser won't send an exposure twice, so one
+ * dropped against a stale cache would be lost for good.
+ */
+async function planBatch(env: Env, snapshot: SiteSnapshot, batch: EventBatch): Promise<Intent[]> {
+  if (!mayBeStale(snapshot, batch)) {
+    return planEvents(snapshot, batch);
+  }
+  const fresh = await reloadSnapshot(env, batch.s);
+  return planEvents(fresh ?? snapshot, batch);
+}
+
+/**
+ * `POST /e`: exposures and conversions from the browser, sent with fetch
+ * keepalive as text/plain JSON. Bots and unknown sites get a quiet 204.
  */
 export const eventRoutes = new Hono<AppEnv>()
   .use(
@@ -84,7 +98,7 @@ export const eventRoutes = new Hono<AppEnv>()
         log.warn('events_rejected', { reason: 'origin', site: batch.s, origin: origin ?? null });
         return c.body(null, 403);
       }
-      const intents = planEvents(snapshot, batch);
+      const intents = await planBatch(c.env, snapshot, batch);
       // The browser runtime leaves the device out: the beacon's own user agent says it.
       const device = batch.d ?? parseUserAgent(userAgent).device;
       if (intents.length > 0) {

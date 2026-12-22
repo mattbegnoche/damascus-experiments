@@ -16,6 +16,14 @@ function request(path: string, headers: Record<string, string> = {}): NextReques
   });
 }
 
+/** A request to `next dev` or `next start` on this machine, with no geo header. */
+function localRequest(): NextRequest {
+  return new NextRequest('http://localhost:3000/', { headers: { 'user-agent': SAFARI } });
+}
+
+const euManifest = (): Manifest =>
+  manifest({ settings: { consent: 'eu', gpc: false, excludeBots: true } });
+
 function clientFor(source: Manifest | Error): ManifestClient {
   return {
     get: () => (source instanceof Error ? Promise.reject(source) : Promise.resolve(source)),
@@ -39,6 +47,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe('createProxy', () => {
@@ -99,6 +108,24 @@ describe('createProxy', () => {
     });
   });
 
+  it('asks for consent when the host sends no country, even on localhost', async () => {
+    const proxy = createProxy(() => clientFor(euManifest()));
+    const response = await proxy(localRequest());
+    expect(response.headers.get('set-cookie')).toBeNull();
+    expect(parseState(forwarded(response).get(STATE_HEADER))).toEqual({
+      'homepage-hero': { variant: 'a', period: 1, counted: false, forced: false },
+    });
+  });
+
+  it('runs tests without a country under next dev', async () => {
+    const proxy = createProxy(() => clientFor(euManifest()), { isDev: true });
+    const response = await proxy(localRequest());
+    expect(response.headers.get('set-cookie')).toMatch(/^dx_vid=[\w-]+; Path=\/;/);
+    expect(parseState(forwarded(response).get(STATE_HEADER))?.['homepage-hero']).toMatchObject({
+      counted: true,
+    });
+  });
+
   it('drops the cookie header when the visitor ID was the only cookie', async () => {
     const proxy = createProxy(() =>
       clientFor(manifest({ settings: { consent: 'all', gpc: false, excludeBots: true } })),
@@ -143,6 +170,21 @@ describe('damascusProxy', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(fetch).toHaveBeenCalledWith(`${ENDPOINT}/config/${SITE}`, expect.anything());
     expect(response.headers.get('x-dx-variants')).toMatch(/^homepage-hero=[ab]$/);
+  });
+
+  it.each([
+    ['development', true],
+    ['production', false],
+  ])('counts visitors without a country only when NODE_ENV is %s', async (env, isCounted) => {
+    vi.stubEnv('NODE_ENV', env);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json(euManifest())),
+    );
+    const response = await damascusProxy({ site: SITE, endpoint: ENDPOINT })(localRequest());
+    expect(parseState(forwarded(response).get(STATE_HEADER))?.['homepage-hero']).toMatchObject({
+      counted: isCounted,
+    });
   });
 
   it('serves pages without tests when its options are wrong', async () => {

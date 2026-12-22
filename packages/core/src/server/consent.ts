@@ -63,22 +63,26 @@ export interface ConsentInput {
   readonly settings: SiteSettings;
   /** ISO country code, or null when the host gave none. */
   readonly country: string | null | undefined;
-  /** Local development: an unknown country doesn't block testing there. */
-  readonly isLocal: boolean;
+  /**
+   * `astro dev` or `next dev`, where an unknown country doesn't block testing.
+   * Anywhere else it does: a host without geo headers can't tell an EU visitor
+   * from anyone else, and behind a proxy the app may see any hostname.
+   */
+  readonly isDev: boolean;
   /** The `dx_consent` cookie: "1" accepted, "0" declined. */
   readonly cookie: string | undefined;
   /** The visitor's browser sent `Sec-GPC: 1`. */
   readonly gpc: boolean;
 }
 
-function isConsentRequired({ settings, country, isLocal }: ConsentInput): boolean {
+function isConsentRequired({ settings, country, isDev }: ConsentInput): boolean {
   if (settings.consent === 'none') {
     return false;
   }
   if (settings.consent === 'all') {
     return true;
   }
-  return country ? CONSENT_COUNTRIES.has(country) : !isLocal;
+  return country ? CONSENT_COUNTRIES.has(country) : !isDev;
 }
 
 /**

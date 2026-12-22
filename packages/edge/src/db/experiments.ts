@@ -1,11 +1,14 @@
 import type { ExperimentInput, ExperimentStatus } from '@damascus/core';
-import { newId } from '@damascus/core';
+import { MAX_MANIFEST_EXPERIMENTS, newId } from '@damascus/core';
+import { ApiError } from '../errors';
 import type { ActivityEntry } from './activity';
 import { activityStatement } from './activity';
 import type { Experiment, ExperimentRow } from './rows';
 import { toExperiment } from './rows';
 
 const MAX_LIST = 500;
+/** The tests a manifest serves, as core's buildManifest decides: running, paused, and finished with a winner. */
+const SERVED = "(status IN ('running', 'paused') OR (status = 'completed' AND winner IS NOT NULL))";
 
 /** Stored fields an edit or a status change may set. */
 export interface ExperimentChanges {
@@ -125,6 +128,25 @@ export async function listExperiments(
   return results.map(toExperiment);
 }
 
+/** The tests the site's manifest serves, oldest first. Archived tests never crowd new ones out. */
+export async function listServedExperiments(db: D1Database, siteId: string): Promise<Experiment[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT * FROM experiments WHERE site_id = ? AND ${SERVED} ORDER BY created_at LIMIT ?`,
+    )
+    .bind(siteId, MAX_MANIFEST_EXPERIMENTS)
+    .all<ExperimentRow>();
+  return results.map(toExperiment);
+}
+
+export async function countServedExperiments(db: D1Database, siteId: string): Promise<number> {
+  const row = await db
+    .prepare(`SELECT COUNT(*) AS n FROM experiments WHERE site_id = ? AND ${SERVED}`)
+    .bind(siteId)
+    .first<{ n: number }>();
+  return row?.n ?? 0;
+}
+
 export async function getExperiment(db: D1Database, id: string): Promise<Experiment | null> {
   const row = await db
     .prepare('SELECT * FROM experiments WHERE id = ?')
@@ -133,7 +155,11 @@ export async function getExperiment(db: D1Database, id: string): Promise<Experim
   return row ? toExperiment(row) : null;
 }
 
-/** Applies changes and records them in the activity log, in one batch. */
+/**
+ * Applies changes and records them in the activity log, in one batch. The
+ * update lands only if the experiment hasn't changed since it was read, so two
+ * edits at once can't both start period 4, or undo each other's status.
+ */
 export async function saveExperiment(
   db: D1Database,
   experiment: Experiment,
@@ -150,23 +176,30 @@ export async function saveExperiment(
   const values = fields.map((field) => columnValue(field, changes[field]));
   const [updated] = await db.batch<ExperimentRow>([
     db
-      .prepare(`UPDATE experiments SET ${assignments} WHERE id = ? RETURNING *`)
-      .bind(...values, now, experiment.id),
-    activityStatement(db, { ...activity, siteId: experiment.siteId, subject: experiment.id }, now),
+      .prepare(`UPDATE experiments SET ${assignments} WHERE id = ? AND updated_at = ? RETURNING *`)
+      .bind(...values, now, experiment.id, experiment.updatedAt),
+    activityStatement(db, { ...activity, siteId: experiment.siteId, subject: experiment.id }, now, {
+      onlyIfChanged: true,
+    }),
   ]);
   const row = updated?.results[0];
   if (!row) {
-    throw new Error('Updating an experiment returned no row');
+    throw new ApiError(
+      409,
+      'conflict',
+      'This experiment changed while you were updating it. Load it again and retry.',
+    );
   }
   return toExperiment(row);
 }
 
+/** Deletes a draft. False when it's no longer a draft, for example launched in the meantime. */
 export async function deleteDraft(
   db: D1Database,
   experiment: Experiment,
   now: string,
-): Promise<void> {
-  await db.batch([
+): Promise<boolean> {
+  const [deleted] = await db.batch([
     db.prepare("DELETE FROM experiments WHERE id = ? AND status = 'draft'").bind(experiment.id),
     activityStatement(
       db,
@@ -177,8 +210,10 @@ export async function deleteDraft(
         detail: { key: experiment.key },
       },
       now,
+      { onlyIfChanged: true },
     ),
   ]);
+  return (deleted?.meta.changes ?? 0) > 0;
 }
 
 /** Whether any experiment on the site measures this goal. */

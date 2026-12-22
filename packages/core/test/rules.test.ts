@@ -85,7 +85,7 @@ describe('matches', () => {
   });
 
   it('compares numbers numerically, including numeric strings', () => {
-    expect(matches(one({ field: 'visits', op: 'gt', value: 2 }), { visits: 3 })).toBe(true);
+    expect(matches(one({ field: 'weekday', op: 'lt', value: 6 }), { weekday: 2 })).toBe(true);
     expect(matches(one({ field: 'hour', op: 'gt', value: 2 }), { hour: 10 })).toBe(true);
     expect(matches(one({ field: 'browser', op: 'gt', value: 2 }), ctx)).toBe(false);
   });

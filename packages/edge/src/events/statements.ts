@@ -7,9 +7,10 @@ export interface Visit {
 }
 
 /**
- * SQL for one stored event. Both statements re-check in D1 that the test is
- * still running in that period, since the snapshot can be a minute old, and a
- * conversion only lands when the visitor has an exposure.
+ * SQL for one stored event. Both re-check in D1 that the test is still
+ * running, since the snapshot can be a minute old. An exposure must name D1's
+ * current period. A conversion lands in that period, and only for a visitor
+ * with an exposure in it.
  */
 export function intentStatement(db: D1Database, intent: Intent, visit: Visit): D1PreparedStatement {
   if (intent.kind === 'exposure') {
@@ -29,16 +30,8 @@ export function intentStatement(db: D1Database, intent: Intent, visit: Visit): D
       `INSERT INTO conversions (experiment_id, period, vid, goal_id, variant, count, value, first_at, last_at)
        SELECT x.experiment_id, x.period, x.vid, ?, x.variant, 1, ?, ?, ?
        FROM exposures x JOIN experiments e ON e.id = x.experiment_id
-       WHERE x.experiment_id = ? AND x.period = ? AND x.vid = ? AND e.status = 'running' AND e.period = x.period
+       WHERE x.experiment_id = ? AND x.vid = ? AND e.status = 'running' AND x.period = e.period
        ON CONFLICT (experiment_id, period, vid, goal_id) ${onConflict}`,
     )
-    .bind(
-      intent.goalId,
-      intent.value,
-      visit.now,
-      visit.now,
-      intent.experimentId,
-      intent.period,
-      visit.vid,
-    );
+    .bind(intent.goalId, intent.value, visit.now, visit.now, intent.experimentId, visit.vid);
 }

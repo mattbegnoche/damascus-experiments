@@ -4,6 +4,7 @@ import { manifestSchema } from '@damascus/core/schema';
 import { describe, expect, it } from 'vitest';
 import {
   call,
+  fillExperiments,
   floodUntilLimited,
   PUBLIC_LIMIT,
   seedExperiment,
@@ -49,6 +50,16 @@ describe('GET /config/:siteId', () => {
       period: 1,
     });
     expect(manifest.goals.map((goal) => goal.key)).toEqual(['cta']);
+  });
+
+  it('serves a new test on a site with hundreds of archived ones', async () => {
+    const { siteId } = await seedSite();
+    await seedGoal(siteId);
+    await fillExperiments(siteId, 'archived', 500);
+    const experimentId = await seedExperiment(siteId);
+    await call('POST', `/api/experiments/${experimentId}/launch`);
+    const manifest = (await getConfig(siteId)).body as unknown as Manifest;
+    expect(manifest.experiments.map((experiment) => experiment.key)).toEqual(['homepage-hero']);
   });
 
   it('rate-limits a flood from one address', async () => {
