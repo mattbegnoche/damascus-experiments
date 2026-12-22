@@ -29,6 +29,8 @@ export type { ClassValue } from './internal/cx';
 export { cx } from './internal/cx';
 export type { SegmentedControlProps, SegmentedOption } from './segmented/SegmentedControl';
 export { SegmentedControl } from './segmented/SegmentedControl';
+export type { DataTableColumn, DataTableProps } from './table/DataTable';
+export { DataTable } from './table/DataTable';
 export type { CheckboxProps } from './toggle/Checkbox';
 export { Checkbox } from './toggle/Checkbox';
 export type { SwitchProps } from './toggle/Switch';
