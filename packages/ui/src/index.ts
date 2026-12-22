@@ -18,6 +18,8 @@ export type { CardPadding, CardProps } from './card/Card';
 export { Card } from './card/Card';
 export type { StatCardProps } from './card/StatCard';
 export { StatCard } from './card/StatCard';
+export type { EmptyStateLayout, EmptyStateProps } from './empty/EmptyState';
+export { EmptyState } from './empty/EmptyState';
 export type { FieldOwnProps } from './field/Field';
 export type { SearchFieldProps } from './field/SearchField';
 export { SearchField } from './field/SearchField';

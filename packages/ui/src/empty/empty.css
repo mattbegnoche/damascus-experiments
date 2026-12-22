@@ -1,0 +1,94 @@
+/* Empty states: a stacked option card, or an inline callout row. */
+
+.dx-empty {
+  display: flex;
+  gap: var(--dx-space-10);
+}
+
+.dx-empty__tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  corner-shape: squircle;
+}
+
+.dx-empty__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dx-empty__title {
+  margin: 0;
+}
+
+.dx-empty__description {
+  margin: 0;
+  color: var(--dx-color-text-secondary);
+  font-size: var(--dx-font-size-small);
+}
+
+.dx-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dx-space-8);
+}
+
+.dx-empty[data-layout="stacked"] {
+  flex-direction: column;
+  padding: var(--dx-space-18);
+}
+
+.dx-empty[data-layout="stacked"] .dx-empty__tile {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--dx-radius-inner);
+  color: var(--dx-color-on-accent);
+  background: var(--dx-color-accent);
+}
+
+.dx-empty[data-layout="stacked"] .dx-empty__text {
+  gap: var(--dx-space-10);
+}
+
+.dx-empty[data-layout="stacked"] .dx-empty__title {
+  font-size: var(--dx-font-size-headline);
+  font-weight: var(--dx-font-weight-bold);
+}
+
+.dx-empty[data-layout="stacked"] .dx-empty__description {
+  line-height: var(--dx-line-height-relaxed);
+}
+
+.dx-empty[data-layout="stacked"] .dx-empty__actions {
+  margin-top: auto;
+}
+
+.dx-empty[data-layout="inline"] {
+  align-items: center;
+  gap: var(--dx-space-12);
+  padding: var(--dx-space-14) var(--dx-space-16);
+}
+
+.dx-empty[data-layout="inline"] .dx-empty__tile {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--dx-radius-control);
+  color: var(--dx-color-accent-text);
+  background: var(--dx-color-fill);
+}
+
+.dx-empty[data-layout="inline"] .dx-empty__text {
+  flex: 1;
+  gap: var(--dx-space-2);
+}
+
+.dx-empty[data-layout="inline"] .dx-empty__title {
+  font-size: var(--dx-font-size-body);
+  font-weight: var(--dx-font-weight-semibold);
+}
+
+.dx-empty[data-layout="inline"] .dx-empty__description {
+  line-height: var(--dx-line-height-snug);
+}
