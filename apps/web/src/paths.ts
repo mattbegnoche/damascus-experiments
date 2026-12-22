@@ -8,14 +8,18 @@ const APP_ORIGIN = 'https://app.invalid';
 const PATH_PATTERN = /^\/(?![/\\])[\w\-.~!$&'()*+,;=:@%/?#]*$/;
 export const SIGN_IN_PATH = '/sign-in';
 
-/** A path inside this app to return to after signing in; undefined for anything else. */
+/**
+ * A path inside this app to return to after signing in, as resolved; undefined
+ * for anything else. Dot segments can collapse a path to one that starts with
+ * `//`, which reads as another host, so the resolved path is checked again.
+ */
 export function safeRedirect(value: unknown): string | undefined {
   if (typeof value !== 'string' || !PATH_PATTERN.test(value)) {
     return undefined;
   }
   const url = new URL(value, APP_ORIGIN);
-  if (url.origin !== APP_ORIGIN || url.pathname === SIGN_IN_PATH) {
+  if (url.origin !== APP_ORIGIN || url.pathname.startsWith('//') || url.pathname === SIGN_IN_PATH) {
     return undefined;
   }
-  return value;
+  return `${url.pathname}${url.search}${url.hash}`;
 }
