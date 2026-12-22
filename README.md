@@ -2,7 +2,7 @@
 
 Flicker-free A/B testing for Webflow, Astro and Next.js marketing sites, running in your own Cloudflare account.
 
-> **Status: early.** Damascus is being designed and built in the open. There is nothing to install yet. Watch or star the repo to follow along.
+> **Status: early.** The Cloudflare Worker, the Astro integration and the Next.js SDK work, and end-to-end tests cover them in Chromium and WebKit. There's no app yet, so you create tests with the API, and nothing is on npm yet. Webflow support is next. See the [roadmap](docs/roadmap.md).
 
 ## Why
 
@@ -25,30 +25,64 @@ Webflow, Astro or Next.js site ──▶ Damascus Worker (in your Cloudflare) �
 
 Every part uses the same core rules, so a visitor gets the same variant at the edge, on the server and in the browser.
 
-## Planned layout
+## Try it locally
 
-One repository holds everything:
+You need Node.js 22.23.4 or later and pnpm 11 (`corepack enable` sets it up).
+
+```sh
+pnpm install
+printf 'API_TOKEN=%s\n' "$(openssl rand -base64 32)" > packages/edge/.dev.vars
+pnpm --filter @damascus/edge db:migrate:local
+pnpm --filter @damascus/edge dev    # the Worker, on http://127.0.0.1:8787
+```
+
+In a second terminal, create a demo site with a running test:
+
+```sh
+pnpm --filter @damascus/edge seed
+```
+
+It prints two lines, `DAMASCUS_SITE_KEY=…` and `DAMASCUS_URL=…`. Put them in `examples/astro-site/.env` and `examples/next-site/.env.local`, then start either example:
+
+```sh
+pnpm --filter @damascus/example-astro dev    # http://localhost:4321
+pnpm --filter @damascus/example-next dev     # http://localhost:3000
+```
+
+Each visitor keeps their variant. To see the other headline, add `?dx_force=homepage-hero:b` (or `:a`) to the URL, or delete the `dx_vid` cookie. Add `?dx_debug=1` to see in the console what the browser script sends. Once the `.env` files exist, `pnpm dev` starts the Worker and both examples together.
+
+To run the checks CI runs:
+
+```sh
+pnpm lint && pnpm typecheck && pnpm test
+pnpm --filter @damascus/e2e exec playwright install chromium webkit    # once
+pnpm e2e    # starts its own Worker, builds both examples and tests them
+```
+
+## Run it on your site
+
+[docs/self-hosting.md](docs/self-hosting.md) deploys the Worker to your Cloudflare account and adds a first test to an Astro or Next.js site.
+
+## What's here
 
 ```
-apps/
-  desktop/       Mac app (Tauri 2 + React)
-  cloud/         hosted dashboard
-  docs/          documentation site
-  webflow-app/   Webflow app
 packages/
-  core/          variant assignment, targeting rules, statistics
-  edge/          the Cloudflare Worker
-  tracker/       the script for Webflow sites
-  astro/ next/ react/   framework SDKs
-  mcp/           MCP tool definitions
-  ui/            shared components and icons
-  cli/           init, deploy, verify
-ee/              paid features (separate license)
+  core/       variant assignment, targeting rules, schemas, statistics, and the server logic both SDKs share
+  edge/       the Cloudflare Worker: test settings, event collection and the API (Hono, D1, KV)
+  browser/    the script (about 3 KB gzipped) that reports exposures and conversions
+  astro/      Astro integration, middleware and components
+  next/       Next.js proxy, server components and useVariant
+examples/
+  astro-site/ next-site/    demo sites, also used by the end-to-end tests
+e2e/          Playwright tests that run both examples against a local Worker
+docs/         self-hosting guide and roadmap
 ```
+
+The Mac app, the Webflow script, the MCP server and the rest are coming; the [roadmap](docs/roadmap.md) lists them in order. Paid features will live in `ee/`.
 
 ## Contributing
 
-Contributions are welcome once there's code to work on. See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see [SECURITY.md](SECURITY.md).
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see [SECURITY.md](SECURITY.md).
 
 ## License
 
