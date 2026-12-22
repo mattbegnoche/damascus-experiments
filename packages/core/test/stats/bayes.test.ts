@@ -7,6 +7,39 @@ interface Counts {
   conversions: number;
 }
 
+interface CpuUsage {
+  user: number;
+  system: number;
+}
+
+// Core's tests leave out Node's types, since core also runs on edge runtimes.
+declare const process: { cpuUsage(since?: CpuUsage): CpuUsage };
+
+/**
+ * A generous cap on the CPU time for one call, for catching an algorithm that
+ * grows with the visitors or variants. Workers' free plan allows 10 ms of CPU
+ * per request; the cap leaves room for coverage instrumentation and CI's
+ * slower cores.
+ */
+const CPU_BUDGET_MS = 50;
+const TIMED_RUNS = 5;
+
+/**
+ * The fastest of a few runs, in milliseconds of CPU time. Workers limit CPU
+ * time, not wall time, and CI runs every package's tests at once on a few
+ * cores, so wall time there mostly measures the wait for a core.
+ */
+function fastestCpuMs(run: () => void): number {
+  run();
+  const times = Array.from({ length: TIMED_RUNS }, () => {
+    const before = process.cpuUsage();
+    run();
+    const { user, system } = process.cpuUsage(before);
+    return (user + system) / 1000;
+  });
+  return Math.min(...times);
+}
+
 /** Evan Miller's exact P(B > A) for Beta posteriors with a uniform prior. */
 function exactChanceToBeat(a: Counts, b: Counts): number {
   const alphaA = a.conversions + 1;
@@ -160,9 +193,7 @@ describe('chanceToBeBest', () => {
       visitors: 500_000,
       conversions: 20_000 + index * 150,
     }));
-    const started = performance.now();
-    chanceToBeBest(variants);
-    expect(performance.now() - started).toBeLessThan(100);
+    expect(fastestCpuMs(() => chanceToBeBest(variants))).toBeLessThan(CPU_BUDGET_MS);
   });
 });
 
