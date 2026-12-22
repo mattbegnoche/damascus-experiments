@@ -1,0 +1,88 @@
+/* The steel panel: dark in both themes, with a rim and glow that carry the verdict's tone. */
+
+.dx-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dx-space-24);
+  padding: var(--dx-space-16) 22px;
+  border: 1px solid var(--dx-verdict-rim);
+  border-radius: var(--dx-radius-card);
+  corner-shape: squircle;
+  color: var(--dx-color-steel-panel-text);
+  background-color: var(--dx-color-steel-panel);
+  background-image: var(--dx-steel-pattern);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  box-shadow: var(--dx-verdict-shadow);
+}
+
+.dx-verdict[data-tone="neutral"] {
+  --dx-verdict-rim: var(--dx-color-steel-panel-border);
+  --dx-verdict-shadow: var(--dx-shadow-steel-panel);
+}
+
+.dx-verdict[data-tone="winner"] {
+  --dx-verdict-rim: var(--dx-color-steel-panel-border-winner);
+  --dx-verdict-shadow: var(--dx-shadow-steel-panel-winner);
+}
+
+.dx-verdict[data-tone="warning"] {
+  --dx-verdict-rim: var(--dx-color-steel-panel-border-warning);
+  --dx-verdict-shadow: var(--dx-shadow-steel-panel-warning);
+}
+
+.dx-verdict__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--dx-space-4);
+  min-width: 0;
+}
+
+.dx-verdict__title {
+  margin: 0;
+  font-size: var(--dx-font-size-sheet-title);
+  font-weight: var(--dx-font-weight-bold);
+}
+
+.dx-verdict__message {
+  margin: 0;
+  color: var(--dx-color-steel-panel-text-secondary);
+  font-size: var(--dx-font-size-body);
+}
+
+.dx-verdict__stats {
+  display: flex;
+  gap: var(--dx-space-24);
+  margin: 0;
+}
+
+.dx-verdict__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--dx-space-2);
+}
+
+.dx-verdict__stat dt {
+  color: var(--dx-color-steel-panel-text-secondary);
+  font-size: var(--dx-font-size-caption);
+}
+
+.dx-verdict__stat dd {
+  margin: 0;
+  font-size: var(--dx-font-size-number);
+  font-weight: var(--dx-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.dx-verdict__stat dd[data-positive] {
+  color: var(--dx-color-steel-panel-positive);
+}
+
+.dx-verdict__actions {
+  display: flex;
+  gap: var(--dx-space-8);
+}

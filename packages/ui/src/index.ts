@@ -44,3 +44,5 @@ export { Checkbox } from './toggle/Checkbox';
 export type { SwitchProps } from './toggle/Switch';
 export { Switch } from './toggle/Switch';
 export { SERIES_COLORS, SERIES_FALLBACK_COLOR, seriesColor } from './tokens/series';
+export type { VerdictBannerProps, VerdictStat, VerdictTone } from './verdict/VerdictBanner';
+export { VerdictBanner } from './verdict/VerdictBanner';

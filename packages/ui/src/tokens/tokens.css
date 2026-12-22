@@ -83,6 +83,7 @@
   --dx-color-steel-panel-border: rgba(255, 255, 255, 0.1);
   --dx-color-steel-panel-border-winner: rgba(255, 99, 99, 0.38);
   --dx-color-steel-panel-border-warning: rgba(240, 170, 40, 0.55);
+  --dx-steel-pattern: none; /* Set to url(…) of the folded-steel image the app ships. */
 
   /* Buttons: one glossy red per view, everything else glossy neutral. */
   --dx-gradient-primary: linear-gradient(180deg, #d43b41 0%, #b3262d 100%);
