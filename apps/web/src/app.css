@@ -1,0 +1,267 @@
+/*
+ * The web app's layout. Components and tokens come from @damascus/ui; this
+ * file only places them: the sign-in card, the sidebar and the pages.
+ */
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--dx-color-window);
+}
+
+.app-root {
+  min-height: 100vh;
+}
+
+/* Sign in */
+
+.sign-in,
+.app-centered {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--dx-space-24);
+  box-sizing: border-box;
+}
+
+.sign-in__card {
+  display: grid;
+  gap: var(--dx-space-12);
+  width: min(400px, 100%);
+}
+
+.sign-in__tile {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--dx-radius-inner);
+  background: var(--dx-color-accent-tint);
+  color: var(--dx-color-accent-text);
+}
+
+.sign-in__title {
+  margin: 0;
+  font-size: var(--dx-font-size-title);
+  font-weight: var(--dx-font-weight-bold);
+  letter-spacing: var(--dx-letter-spacing-title);
+}
+
+.sign-in__lead {
+  margin: 0;
+  color: var(--dx-color-text-secondary);
+  line-height: var(--dx-line-height-normal);
+}
+
+.sign-in__form {
+  display: grid;
+  gap: var(--dx-space-16);
+  margin-top: var(--dx-space-8);
+}
+
+.sign-in__form .dx-button {
+  justify-self: end;
+}
+
+/* The shell: sidebar beside the page */
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.app-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dx-space-20);
+  height: 100vh;
+  padding: var(--dx-space-20) var(--dx-space-12);
+  box-sizing: border-box;
+  background: var(--dx-color-sidebar);
+  border-right: 1px solid var(--dx-color-separator);
+  overflow-y: auto;
+}
+
+.app-sidebar__brand {
+  margin: 0 var(--dx-space-8);
+  font-size: var(--dx-font-size-headline);
+  font-weight: var(--dx-font-weight-bold);
+}
+
+.app-sidebar__footer {
+  margin-top: auto;
+}
+
+.app-nav__heading {
+  margin: 0 var(--dx-space-8) var(--dx-space-6);
+  font-size: var(--dx-font-size-caption);
+  font-weight: var(--dx-font-weight-semibold);
+  letter-spacing: var(--dx-letter-spacing-label);
+  text-transform: uppercase;
+  color: var(--dx-color-text-secondary);
+}
+
+.app-nav__list {
+  display: grid;
+  gap: var(--dx-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-nav__link {
+  display: flex;
+  align-items: center;
+  gap: var(--dx-space-8);
+  padding: var(--dx-space-6) var(--dx-space-8);
+  border-radius: var(--dx-radius-avatar);
+  color: var(--dx-color-text);
+  text-decoration: none;
+}
+
+.app-nav__link:hover {
+  background: var(--dx-color-fill);
+}
+
+.app-nav__link:focus-visible {
+  outline: var(--dx-focus-ring);
+  outline-offset: calc(var(--dx-focus-ring-offset) * -1);
+}
+
+.app-nav__link[aria-current="page"] {
+  background: var(--dx-color-accent-soft);
+  color: var(--dx-color-accent-text);
+  font-weight: var(--dx-font-weight-semibold);
+}
+
+.app-nav__label {
+  flex: 1;
+}
+
+.app-nav__count {
+  color: var(--dx-color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-sign-out {
+  display: grid;
+  gap: var(--dx-space-8);
+  padding: 0 var(--dx-space-8);
+}
+
+.app-sign-out__error {
+  margin: 0;
+  font-size: var(--dx-font-size-small);
+  color: var(--dx-color-accent-text);
+}
+
+/* Pages */
+
+.app-main {
+  min-width: 0;
+}
+
+.app-page {
+  display: grid;
+  gap: var(--dx-space-20);
+  max-width: 1080px;
+  padding: var(--dx-space-24);
+}
+
+.app-page__header {
+  display: grid;
+  gap: var(--dx-space-4);
+}
+
+.app-page__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dx-space-12);
+}
+
+.app-page__title {
+  margin: 0;
+  font-size: var(--dx-font-size-title);
+  font-weight: var(--dx-font-weight-bold);
+  letter-spacing: var(--dx-letter-spacing-title);
+}
+
+.app-page__caption {
+  margin: 0;
+  color: var(--dx-color-text-secondary);
+}
+
+.app-card__title {
+  margin: 0 0 var(--dx-space-12);
+  font-size: var(--dx-font-size-headline);
+  font-weight: var(--dx-font-weight-bold);
+}
+
+.app-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dx-space-4);
+  justify-self: start;
+  color: var(--dx-color-accent-text);
+  text-decoration: none;
+}
+
+.app-back:hover {
+  text-decoration: underline;
+}
+
+.app-pending {
+  padding: var(--dx-space-24);
+  color: var(--dx-color-text-secondary);
+}
+
+/* The experiments table */
+
+.experiment-cell {
+  display: grid;
+  gap: var(--dx-space-2);
+}
+
+.experiment-cell__name {
+  color: var(--dx-color-text);
+  font-weight: var(--dx-font-weight-semibold);
+  text-decoration: none;
+}
+
+.experiment-cell__name:hover {
+  color: var(--dx-color-accent-text);
+  text-decoration: underline;
+}
+
+.experiment-cell__key,
+.experiment-page {
+  font-family: var(--dx-font-mono);
+  font-size: var(--dx-font-size-small);
+  font-weight: var(--dx-font-weight-regular);
+  color: var(--dx-color-text-secondary);
+}
+
+@media (max-width: 720px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-sidebar {
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--dx-color-separator);
+  }
+
+  .app-page {
+    padding: var(--dx-space-16);
+  }
+}

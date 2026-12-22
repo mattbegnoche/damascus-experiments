@@ -7,7 +7,7 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "build": "turbo run build --filter=./packages/*",
+    "build": "turbo run build --filter=./packages/* --filter=./apps/*",
     "dev": "turbo run dev",
     "test": "turbo run test",
     "e2e": "pnpm --filter @damascus/e2e e2e",

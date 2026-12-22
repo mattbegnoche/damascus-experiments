@@ -9,6 +9,7 @@ import { run, serve } from './processes';
 const fromRoot = (path: string): string => fileURLToPath(new URL(`../${path}`, import.meta.url));
 
 const EDGE = fromRoot('packages/edge');
+const WEB = fromRoot('apps/web');
 const ASTRO_SITE = fromRoot('examples/astro-site');
 const NEXT_SITE = fromRoot('examples/next-site');
 /** Wrangler's local D1, KV and secrets for this run, inside the gitignored .wrangler folder. */
@@ -23,6 +24,8 @@ async function startWorker(token: string): Promise<Service> {
   await mkdir(STATE, { recursive: true });
   await writeFile(SECRETS, `API_TOKEN=${token}\n`, { mode: 0o600 });
   const options = { cwd: EDGE, env: { WRANGLER_SEND_METRICS: 'false' } };
+  // The Worker serves the web app's build, and won't start without it.
+  await run('pnpm', ['build'], { cwd: WEB });
   await run(
     WRANGLER,
     ['d1', 'migrations', 'apply', 'DB', '--local', '--persist-to', STATE],

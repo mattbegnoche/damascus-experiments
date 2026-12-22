@@ -1,0 +1,65 @@
+import type { QueryClient } from '@tanstack/react-query';
+import { queryOptions } from '@tanstack/react-query';
+import { z } from 'zod';
+import { ApiError, apiRequest } from './client';
+import type { SessionInfo } from './schemas';
+import {
+  experimentSchema,
+  sessionSchema,
+  signedInSchema,
+  signedOutSchema,
+  siteSchema,
+} from './schemas';
+
+const SESSION_STALE_MS = 5 * 60 * 1000;
+const SESSION_KEY = 'session';
+
+export const SIGNED_OUT: SessionInfo = { signedIn: false, expiresAt: null };
+
+/** Whether this browser is signed in. A 401 is an answer here, not an error. */
+async function fetchSession(): Promise<SessionInfo> {
+  try {
+    return await apiRequest('/session', sessionSchema);
+  } catch (error) {
+    if (error instanceof ApiError && error.isUnauthorized) {
+      return SIGNED_OUT;
+    }
+    throw error;
+  }
+}
+
+function segment(id: string): string {
+  return encodeURIComponent(id);
+}
+
+export const sessionQuery = queryOptions({
+  queryKey: [SESSION_KEY],
+  queryFn: fetchSession,
+  staleTime: SESSION_STALE_MS,
+});
+
+export const sitesQuery = queryOptions({
+  queryKey: ['sites'],
+  queryFn: () => apiRequest('/sites', z.array(siteSchema)),
+});
+
+export function experimentsQuery(siteId: string) {
+  return queryOptions({
+    queryKey: ['sites', siteId, 'experiments'],
+    queryFn: () => apiRequest(`/sites/${segment(siteId)}/experiments`, z.array(experimentSchema)),
+  });
+}
+
+/** Swaps the API token for the Worker's session cookie. The token isn't kept anywhere. */
+export function signIn(token: string): Promise<{ expiresAt: string }> {
+  return apiRequest('/session', signedInSchema, { method: 'POST', body: { token } });
+}
+
+export async function signOut(): Promise<void> {
+  await apiRequest('/session', signedOutSchema, { method: 'DELETE' });
+}
+
+/** Drops everything fetched while signed in, keeping only the session's own state. */
+export function forgetSignedInData(queryClient: QueryClient): void {
+  queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== SESSION_KEY });
+}
