@@ -10,6 +10,7 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./icons": "./src/icons/index.ts",
     "./styles.css": "./src/styles.css",
     "./tokens.css": "./src/tokens/tokens.css"
   },
