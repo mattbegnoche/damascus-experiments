@@ -188,6 +188,7 @@
   --dx-size-icon-list: 16px;
   --dx-focus-ring-width: 2px;
   --dx-focus-ring-offset: 2px;
+  --dx-focus-ring: var(--dx-focus-ring-width) solid var(--dx-color-focus);
   --dx-opacity-disabled: 0.45;
   --dx-duration-quick: 120ms;
 }
