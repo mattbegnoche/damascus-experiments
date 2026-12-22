@@ -27,6 +27,8 @@ export type { TextFieldProps, TextFieldType } from './field/TextField';
 export { TextField } from './field/TextField';
 export type { ClassValue } from './internal/cx';
 export { cx } from './internal/cx';
+export type { SegmentedControlProps, SegmentedOption } from './segmented/SegmentedControl';
+export { SegmentedControl } from './segmented/SegmentedControl';
 export type { CheckboxProps } from './toggle/Checkbox';
 export { Checkbox } from './toggle/Checkbox';
 export type { SwitchProps } from './toggle/Switch';
