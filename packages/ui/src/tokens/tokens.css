@@ -28,6 +28,7 @@
   --dx-color-accent-text: light-dark(#c42f36, #ff7a7f); /* Links, icons, red text. */
   --dx-color-positive-text: light-dark(#1d7a38, #5bd978); /* Wins. Losses stay plain text. */
   --dx-color-on-accent: #ffffff;
+  --dx-color-thumb: #ffffff; /* Switch thumbs, in both themes. */
 
   /* Accent: red is the brand, not a verdict. */
   --dx-color-accent: light-dark(#d23a40, #e5484d); /* Switches, checks, selected items. */

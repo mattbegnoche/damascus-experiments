@@ -27,4 +27,8 @@ export type { TextFieldProps, TextFieldType } from './field/TextField';
 export { TextField } from './field/TextField';
 export type { ClassValue } from './internal/cx';
 export { cx } from './internal/cx';
+export type { CheckboxProps } from './toggle/Checkbox';
+export { Checkbox } from './toggle/Checkbox';
+export type { SwitchProps } from './toggle/Switch';
+export { Switch } from './toggle/Switch';
 export { SERIES_COLORS, SERIES_FALLBACK_COLOR, seriesColor } from './tokens/series';
