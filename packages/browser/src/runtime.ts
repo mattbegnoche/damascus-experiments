@@ -16,6 +16,8 @@ export interface RuntimeOptions {
 export interface Runtime {
   /** Counts the page now showing: call after each client-side navigation. */
   readonly scan: () => void;
+  /** Counts exposures for test markers that arrived after the page was counted. */
+  readonly expose: () => void;
   readonly convert: (event: string, value?: number) => void;
   readonly stop: () => void;
 }
@@ -73,11 +75,17 @@ export function createRuntime({ site, endpoint }: RuntimeOptions, vid: string): 
   let pageGoals: readonly GoalDefinition[] = [];
   let waiting: ReadonlyArray<readonly [string, number | undefined]> = [];
 
+  const expose = (): void => {
+    if (goals !== undefined && !controller.signal.aborted) {
+      tracker.expose(readExposures());
+    }
+  };
+
   const scan = (): void => {
     if (goals === undefined || controller.signal.aborted) {
       return;
     }
-    tracker.expose(readExposures());
+    expose();
     pageGoals = goalsForPage(goals, location.href);
     for (const goal of pageGoals.filter(isGoalType('pageview'))) {
       tracker.fire(goal);
@@ -132,5 +140,5 @@ export function createRuntime({ site, endpoint }: RuntimeOptions, vid: string): 
     .then(start)
     .catch((error: unknown) => report('stopped: nothing is sent', error));
 
-  return { scan, convert, stop };
+  return { scan, expose, convert, stop };
 }

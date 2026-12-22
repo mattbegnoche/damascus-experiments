@@ -26,6 +26,8 @@ export type { Logger } from './logger';
 export { consoleLogger } from './logger';
 export type { ManifestClient, ManifestClientOptions } from './manifest-client';
 export { createManifestClient } from './manifest-client';
+export type { ResolvedSdkOptions, SdkEnv, SdkOptions, SdkOptionsResult } from './options';
+export { resolveSdkOptions } from './options';
 export type { RequestContextInput } from './request-context';
 export { requestContext } from './request-context';
 export type { TrafficSource } from './traffic-source';

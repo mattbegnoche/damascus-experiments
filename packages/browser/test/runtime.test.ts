@@ -71,6 +71,30 @@ describe('exposures', () => {
     expect(reload.events()).toEqual([{ t: 'x', k: 'hero', b: 'b', p: 2 }]);
   });
 
+  it('counts markers that arrive after the page was counted, without a second page view', async () => {
+    const network = await start(manifest([goals.pageview('home-view', '/')]));
+    runtime?.expose();
+    document.body.innerHTML = marker('hero', 'b');
+    runtime?.expose();
+    runtime?.expose();
+    await sendQueued();
+    expect(network.events()).toEqual([
+      { t: 'c', g: 'home-view' },
+      { t: 'x', k: 'hero', b: 'b', p: 1 },
+    ]);
+  });
+
+  it('counts no markers before the manifest arrives', async () => {
+    const network = stubNetwork();
+    document.body.innerHTML = marker('hero', 'b');
+    runtime = createRuntime({ site: SITE, endpoint: ENDPOINT }, VID);
+    runtime.expose();
+    runtime.stop();
+    await settle();
+    await sendQueued();
+    expect(network.batches()).toEqual([]);
+  });
+
   it('skips malformed markers', async () => {
     document.body.innerHTML = [
       marker('Not A Key', 'b'),

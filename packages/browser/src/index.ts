@@ -55,6 +55,15 @@ export function scan(): void {
   runtime?.scan();
 }
 
+/**
+ * Counts exposures for test markers added since the page was counted, such as
+ * an <Experiment> streamed in after a client-side navigation. Each test and
+ * period is still counted once.
+ */
+export function countExposures(): void {
+  runtime?.expose();
+}
+
 /** Counts a code goal: every goal whose event is `event`. */
 export function convert(event: string, options: ConvertOptions = {}): void {
   if (runtime) {

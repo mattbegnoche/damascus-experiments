@@ -74,6 +74,20 @@ describe('init', () => {
     ]);
     damascus.consent(false);
   });
+
+  it('counts exposures for markers added later, and does nothing before init', async () => {
+    setCookie('dx_vid', VID);
+    const network = stubNetwork();
+    const damascus = await load();
+    damascus.countExposures();
+    damascus.init({ site: SITE, endpoint: ENDPOINT });
+    await settle();
+    document.body.innerHTML = marker('hero', 'b');
+    damascus.countExposures();
+    await sendQueued();
+    expect(network.events()).toEqual([{ t: 'x', k: 'hero', b: 'b', p: 1 }]);
+    damascus.consent(false);
+  });
 });
 
 describe('consent', () => {

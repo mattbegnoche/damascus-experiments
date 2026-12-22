@@ -77,7 +77,8 @@ export function renderExperiment(input: ExperimentInput, logger?: Logger): strin
     );
     return control;
   }
-  const assignment = input.locals.assignments[input.id];
+  const { assignments } = input.locals;
+  const assignment = Object.hasOwn(assignments, input.id) ? assignments[input.id] : undefined;
   if (!assignment) {
     return control;
   }

@@ -37,6 +37,14 @@ describe('renderExperiment', () => {
     expect(html).not.toContain('data-dx-count');
   });
 
+  it('never mistakes an object property for a test', () => {
+    const logger = { warn: vi.fn() };
+    expect(renderExperiment(input(undefined, { id: 'constructor' }), logger)).toBe(
+      '<h1>Control</h1>',
+    );
+    expect(logger.warn).not.toHaveBeenCalled();
+  });
+
   it('shows control, uncounted, when the variant has no <Variant>', () => {
     const logger = { warn: vi.fn() };
     const html = renderExperiment(input(running('c')), logger);
