@@ -270,6 +270,40 @@ describe('results', () => {
     expect(within(table).getByText('62.0%')).toBeTruthy();
   });
 
+  it('leaves a variant without traffic out of the comparison', async () => {
+    stubApi({
+      ...SIGNED_IN,
+      [EXPERIMENTS_KEY]: {
+        data: [
+          {
+            ...RUNNING,
+            variants: [...RUNNING.variants, { key: 'c', name: 'Shorter headline', weight: 0 }],
+          },
+        ],
+      },
+      [RESULTS_KEY]: {
+        data: results(RUNNING.id, [
+          goalResult({
+            key: 'view-all-works',
+            isPrimary: true,
+            analysis: analysis({
+              variants: [
+                variantResult({ key: 'a' }),
+                VARIANT_B_RESULT,
+                variantResult({ key: 'c', visitors: 0, conversions: 0, rate: null }),
+              ],
+            }),
+          }),
+        ]),
+      },
+    });
+    renderApp(experimentPath(RUNNING.id));
+    const table = await screen.findByRole('table', { name: 'Variants' });
+    expect(within(table).queryByRole('columnheader', { name: 'Chance to Be Best' })).toBeNull();
+    const verdict = screen.getByRole('region', { name: 'No clear winner yet' });
+    expect(within(verdict).getByText('Chance to Beat')).toBeTruthy();
+  });
+
   it('says when no goal is measured', async () => {
     stubApi({ ...SIGNED_IN, [RESULTS_KEY]: { data: results(RUNNING.id, []) } });
     renderApp(experimentPath(RUNNING.id));

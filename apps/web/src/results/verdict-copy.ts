@@ -4,9 +4,6 @@ import type { VerdictStat, VerdictTone } from '@damascus/ui';
 import type { Analysis, VariantResult, Verdict } from '../api/schemas';
 import { formatChance, formatUplift, formatWholePercent } from '../format';
 
-/** Three or more variants are compared by chance to be best, not chance to beat control. */
-const MULTI_VARIANT_COUNT = 3;
-
 export interface VerdictCopy {
   readonly title: string;
   readonly message: string;
@@ -44,18 +41,28 @@ export function hasVisitors(analysis: Analysis): boolean {
   return analysis.variants.some((variant) => variant.visitors > 0);
 }
 
-/** Whether the test compares three or more variants, by chance to be best. */
+/**
+ * Whether core judged the test by chance to be best. It compares control and
+ * the variants that get traffic, and works out chance to be best only when
+ * that makes three or more, so its numbers say which measure it used.
+ */
 export function isMultiVariant(analysis: Analysis): boolean {
-  return analysis.variants.length >= MULTI_VARIANT_COUNT;
+  return analysis.variants.some((variant) => variant.chanceToBeBest !== null);
 }
 
 function days(count: number): string {
   return count === 1 ? '1 day' : `${count} days`;
 }
 
-/** The challenger the verdict is about: the only one, the leader, or the best of the rest. */
+/**
+ * The challenger the verdict is about: the only one, the leader, or the best
+ * of the rest. A challenger without traffic isn't compared, so core gives it
+ * no chance to beat control, and it's never the one.
+ */
 export function focusVariant(analysis: Analysis): VariantResult | undefined {
-  const challengers = analysis.variants.slice(1);
+  const challengers = analysis.variants
+    .slice(1)
+    .filter((variant) => variant.chanceToBeatControl !== null);
   const leader = challengers.find((variant) => variant.key === analysis.verdict.leader);
   if (challengers.length <= 1 || leader) {
     return leader ?? challengers[0];

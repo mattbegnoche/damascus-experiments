@@ -1,7 +1,12 @@
 import type { ExperimentStatus } from '@damascus/core';
 import { describe, expect, it } from 'vitest';
 import type { Analysis } from '../src/api/schemas';
-import { describeVerdict, focusVariant, verdictStats } from '../src/results/verdict-copy';
+import {
+  describeVerdict,
+  focusVariant,
+  isMultiVariant,
+  verdictStats,
+} from '../src/results/verdict-copy';
 import { analysis, CONTROL_RESULT, VARIANT_B_RESULT, variantResult } from './support/results';
 
 const TITLES: ReadonlyMap<string, string> = new Map([
@@ -38,6 +43,13 @@ const NO_VISITORS = analysis({
   ],
   verdict: { leader: null, chance: 0.5 },
 });
+
+/** C was set to 0%, so core compares only control and B, by chance to beat control. */
+const C_WITHOUT_TRAFFIC = [
+  CONTROL_RESULT,
+  VARIANT_B_RESULT,
+  variantResult({ key: 'c', visitors: 0, conversions: 0, rate: null }),
+];
 
 const THREE_WAY = [
   CONTROL_RESULT,
@@ -280,6 +292,22 @@ describe('verdictStats', () => {
   });
 });
 
+describe('isMultiVariant', () => {
+  it('counts only the variants core compares', () => {
+    expect(isMultiVariant(analysis({ variants: THREE_WAY }))).toBe(true);
+    expect(isMultiVariant(analysis({ variants: C_WITHOUT_TRAFFIC }))).toBe(false);
+  });
+
+  it('judges a test with a variant left out by chance to beat control', () => {
+    const subject = analysis({ variants: C_WITHOUT_TRAFFIC, verdict: { leader: null } });
+    expect(verdictStats(subject, 'running')[0]).toEqual({
+      label: 'Chance to Beat',
+      value: '84.0%',
+    });
+    expect(copyFor(subject).message).toMatch(/^Neither variant is ahead yet\./);
+  });
+});
+
 describe('focusVariant', () => {
   it('picks the challenger a verdict is about', () => {
     expect(focusVariant(analysis())?.key).toBe('b');
@@ -291,5 +319,14 @@ describe('focusVariant', () => {
       'b',
     );
     expect(focusVariant(analysis({ variants: [CONTROL_RESULT] }))).toBeUndefined();
+    // B has no traffic, so core left it out: C is the only challenger.
+    const bWithoutTraffic = [
+      CONTROL_RESULT,
+      variantResult({ key: 'b', visitors: 0, conversions: 0, rate: null }),
+      variantResult({ key: 'c', chanceToBeatControl: 0.3 }),
+    ];
+    expect(
+      focusVariant(analysis({ variants: bWithoutTraffic, verdict: { leader: 'a' } }))?.key,
+    ).toBe('c');
   });
 });
