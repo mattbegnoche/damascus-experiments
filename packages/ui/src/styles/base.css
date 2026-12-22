@@ -6,7 +6,6 @@
 .dx-root {
   font-family: var(--dx-font-sans);
   font-size: var(--dx-font-size-body);
-  line-height: var(--dx-line-height-normal);
   color: var(--dx-color-text);
   background: var(--dx-color-window);
   -webkit-font-smoothing: antialiased;

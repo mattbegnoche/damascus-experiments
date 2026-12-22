@@ -1,0 +1,59 @@
+/* Capsules: status pills (with a dot) and tags (without). */
+
+.dx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--dx-radius-pill);
+  font-family: var(--dx-font-sans);
+  font-size: var(--dx-font-size-caption);
+  font-weight: var(--dx-font-weight-semibold);
+  line-height: normal;
+  white-space: nowrap;
+  color: var(--dx-badge-text);
+  background: var(--dx-badge-fill);
+}
+
+.dx-badge[data-dot] {
+  padding: 3px 8px;
+}
+
+.dx-badge__dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dx-badge-dot);
+}
+
+.dx-badge[data-tone="positive"] {
+  --dx-badge-fill: var(--dx-color-positive-soft);
+  --dx-badge-text: var(--dx-color-positive-text);
+  --dx-badge-dot: var(--dx-color-positive);
+}
+
+.dx-badge[data-tone="neutral"] {
+  --dx-badge-fill: var(--dx-color-neutral-soft);
+  --dx-badge-text: var(--dx-color-neutral-text);
+  --dx-badge-dot: var(--dx-color-neutral);
+}
+
+.dx-badge[data-tone="steel"] {
+  --dx-badge-fill: var(--dx-color-steel-soft);
+  --dx-badge-text: var(--dx-color-steel-text);
+  --dx-badge-dot: var(--dx-color-steel-text);
+}
+
+.dx-badge[data-tone="accent"] {
+  --dx-badge-fill: var(--dx-color-accent-tint);
+  --dx-badge-text: var(--dx-color-accent-text);
+  --dx-badge-dot: var(--dx-color-accent);
+}
+
+/* Not drawn in the canvas: an amber tint and dot, with body text for contrast. */
+.dx-badge[data-tone="warning"] {
+  --dx-badge-fill: var(--dx-color-warning-soft);
+  --dx-badge-text: var(--dx-color-text);
+  --dx-badge-dot: var(--dx-color-warning-dot);
+}

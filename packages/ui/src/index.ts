@@ -4,6 +4,14 @@
  * the app root; it carries the tokens for light and dark and every component's styles.
  */
 
+export type { BadgeProps, BadgeTone } from './badge/Badge';
+export { Badge } from './badge/Badge';
+export type {
+  ExperimentBadgeStatus,
+  ExperimentOutcome,
+  ExperimentStatusBadgeProps,
+} from './badge/ExperimentStatusBadge';
+export { ExperimentStatusBadge } from './badge/ExperimentStatusBadge';
 export type { ButtonProps, ButtonVariant, IconButtonProps, TextButtonProps } from './button/Button';
 export { Button } from './button/Button';
 export type { ClassValue } from './internal/cx';
