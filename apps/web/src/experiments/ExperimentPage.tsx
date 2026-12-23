@@ -9,6 +9,7 @@ import { formatDate } from '../format';
 import { NotFoundPage } from '../layout/NotFoundPage';
 import { ExperimentResults } from '../results/ExperimentResults';
 import { labelVariants } from '../results/variant-labels';
+import { ExperimentActions } from './actions/ExperimentActions';
 import { runningDetail } from './columns';
 import { describePage } from './page-rule';
 import { TrafficSplitCard } from './TrafficSplitCard';
@@ -37,7 +38,7 @@ function NotLaunched({ experiment }: { readonly experiment: Experiment }): React
     <EmptyState
       icon="flask"
       title="Not launched yet"
-      description="Results start when the test launches. Launch it through your Worker's API for now."
+      description="Add the test to your site's code, then launch it here. It starts right away, and you can pause it at any time."
     />
   );
 }
@@ -67,6 +68,7 @@ export function ExperimentPage(): ReactElement {
             status={experiment.status}
             detail={runningDetail(experiment, now)}
           />
+          <ExperimentActions experiment={experiment} labels={labels} />
         </div>
         <p className="app-page__caption">{summarize(experiment, now)}</p>
       </header>

@@ -1,11 +1,10 @@
 import { Button, EmptyState } from '@damascus/ui';
-import { useQueryClient, useQueryErrorResetBoundary } from '@tanstack/react-query';
+import { useQueryErrorResetBoundary } from '@tanstack/react-query';
 import type { ErrorComponentProps } from '@tanstack/react-router';
 import { useRouter } from '@tanstack/react-router';
 import { type ReactElement, useEffect, useState } from 'react';
 import { ApiError } from '../api/client';
-import { SIGNED_OUT, sessionQuery } from '../api/queries';
-import { SIGN_IN_PATH } from '../paths';
+import { useSignInAgain } from '../auth/use-sign-in-again';
 import { PendingPage } from './PendingPage';
 
 /** Shown for errors that aren't the Worker's own messages, such as a bug in this app. */
@@ -17,7 +16,7 @@ const APP_FAILURE_MESSAGE = 'Something in the app went wrong. Try again, or relo
  */
 export function RouteError({ error }: ErrorComponentProps): ReactElement {
   const router = useRouter();
-  const queryClient = useQueryClient();
+  const signInAgain = useSignInAgain();
   const queryErrorReset = useQueryErrorResetBoundary();
   // The page that failed, read once: the address changes as soon as sign-in starts loading.
   const [returnTo] = useState(() => router.state.location.href);
@@ -30,10 +29,9 @@ export function RouteError({ error }: ErrorComponentProps): ReactElement {
 
   useEffect(() => {
     if (isSignedOut) {
-      queryClient.setQueryData(sessionQuery.queryKey, SIGNED_OUT);
-      void router.navigate({ to: SIGN_IN_PATH, search: { redirect: returnTo }, replace: true });
+      signInAgain(returnTo);
     }
-  }, [isSignedOut, returnTo, queryClient, router]);
+  }, [isSignedOut, returnTo, signInAgain]);
 
   if (isSignedOut) {
     return <PendingPage />;

@@ -1,0 +1,63 @@
+import type { QueryClient } from '@tanstack/react-query';
+import { z } from 'zod';
+import { apiRequest } from './client';
+import { experimentsQuery, resultsQuery, segment } from './queries';
+import { type Experiment, experimentSchema } from './schemas';
+
+/** The status changes that need nothing but the experiment, as the Worker names them. */
+export type StatusAction = 'launch' | 'pause' | 'resume' | 'archive';
+
+const deletedSchema = z.object({ id: z.string(), deleted: z.literal(true) });
+
+function experimentPath(experimentId: string): string {
+  return `/experiments/${segment(experimentId)}`;
+}
+
+export function changeStatus(experimentId: string, action: StatusAction): Promise<Experiment> {
+  return apiRequest(`${experimentPath(experimentId)}/${action}`, experimentSchema, {
+    method: 'POST',
+  });
+}
+
+/** Ends the test with `variant` showing to everyone, control included. */
+export function declareWinner(experimentId: string, variant: string): Promise<Experiment> {
+  return apiRequest(`${experimentPath(experimentId)}/winner`, experimentSchema, {
+    method: 'POST',
+    body: { variant },
+  });
+}
+
+/** Only drafts can be deleted; the Worker refuses anything that ever launched. */
+export async function deleteDraft(experimentId: string): Promise<void> {
+  await apiRequest(experimentPath(experimentId), deletedSchema, { method: 'DELETE' });
+}
+
+/**
+ * Puts a saved experiment into its site's list. A launched test's results are
+ * fetched first, so the page shows the change with its numbers rather than a
+ * loading state. If they fail to load, the page shows that error itself.
+ */
+export async function storeExperiment(queryClient: QueryClient, saved: Experiment): Promise<void> {
+  if (saved.periodStartedAt !== null) {
+    try {
+      await queryClient.fetchQuery({ ...resultsQuery(saved.id), staleTime: 0 });
+    } catch {
+      // The failed query stays in the cache, and the results view reports it with a way to retry.
+    }
+  }
+  queryClient.setQueryData(experimentsQuery(saved.siteId).queryKey, (experiments) =>
+    experiments?.map((experiment) => (experiment.id === saved.id ? saved : experiment)),
+  );
+}
+
+/** Takes a deleted experiment out of its site's list. */
+export function forgetExperiment(
+  queryClient: QueryClient,
+  siteId: string,
+  experimentId: string,
+): void {
+  queryClient.setQueryData(experimentsQuery(siteId).queryKey, (experiments) =>
+    experiments?.filter((experiment) => experiment.id !== experimentId),
+  );
+  queryClient.removeQueries({ queryKey: resultsQuery(experimentId).queryKey });
+}

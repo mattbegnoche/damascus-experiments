@@ -29,7 +29,8 @@ async function fetchSession(): Promise<SessionInfo> {
   }
 }
 
-function segment(id: string): string {
+/** An ID as one segment of an API path. */
+export function segment(id: string): string {
   return encodeURIComponent(id);
 }
 

@@ -379,3 +379,75 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Actions on the experiment page */
+
+.app-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dx-space-8);
+  margin-inline-start: auto;
+}
+
+/* A refusal from the Worker, under the title row. */
+.app-action-error {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--dx-font-size-small);
+  color: var(--dx-color-accent-text);
+}
+
+.app-dialog-error {
+  margin: 0;
+  font-size: var(--dx-font-size-small);
+  line-height: var(--dx-line-height-snug);
+  color: var(--dx-color-accent-text);
+}
+
+/* The winner dialog's "What Happens Next", numbered in tiles as the canvas draws it. */
+.declare-steps {
+  display: grid;
+  gap: var(--dx-space-8);
+}
+
+.declare-steps__title {
+  margin: 0;
+  font-size: var(--dx-font-size-small);
+  font-weight: var(--dx-font-weight-bold);
+}
+
+.declare-steps__list {
+  display: grid;
+  gap: var(--dx-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.declare-steps__list li {
+  display: flex;
+  gap: var(--dx-space-10);
+  font-size: var(--dx-font-size-small);
+  line-height: var(--dx-line-height-normal);
+  counter-increment: step;
+}
+
+.declare-steps__list li::before {
+  content: counter(step);
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--dx-radius-chip);
+  background: var(--dx-color-fill);
+  font-weight: var(--dx-font-weight-bold);
+}
+
+.declare-steps__note {
+  margin: 0;
+  font-size: var(--dx-font-size-small);
+  color: var(--dx-color-text-secondary);
+}

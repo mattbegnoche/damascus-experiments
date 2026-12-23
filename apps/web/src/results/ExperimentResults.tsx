@@ -4,6 +4,7 @@ import { getRouteApi } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { resultsQuery } from '../api/queries';
 import type { Experiment, GoalResult, Results } from '../api/schemas';
+import { primaryGoal } from './goals';
 import { HealthCard } from './HealthCard';
 import { MinimumsCard } from './MinimumsCard';
 import { VariantsTable } from './VariantsTable';
@@ -15,11 +16,7 @@ const route = getRouteApi('/app/sites/$siteId/experiments/$experimentId');
 
 /** The goal the address names, else the primary goal, else the first. */
 function chooseGoal(results: Results, goalKey: string | undefined): GoalResult | undefined {
-  return (
-    results.goals.find((goal) => goal.key === goalKey) ??
-    results.goals.find((goal) => goal.isPrimary) ??
-    results.goals[0]
-  );
+  return results.goals.find((goal) => goal.key === goalKey) ?? primaryGoal(results);
 }
 
 interface ExperimentResultsProps {
