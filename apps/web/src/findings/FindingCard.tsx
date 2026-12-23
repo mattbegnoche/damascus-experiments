@@ -17,6 +17,8 @@ interface FindingCardProps {
   readonly facts: FindingFacts;
   readonly finding: Finding;
   readonly onEdit: () => void;
+  /** Starts a new test from one of the ideas under Test Next. */
+  readonly onDraft?: (idea: string) => void;
 }
 
 interface FindingSectionProps {
@@ -100,14 +102,31 @@ function Points({ points }: { readonly points: readonly string[] }): ReactElemen
   );
 }
 
-function Ideas({ ideas }: { readonly ideas: readonly string[] }): ReactElement {
+interface IdeasProps {
+  readonly ideas: readonly string[];
+  readonly onDraft: ((idea: string) => void) | undefined;
+}
+
+function Ideas({ ideas, onDraft }: IdeasProps): ReactElement {
+  const ideaId = useId();
   return (
     <ul className="finding-ideas">
       {ideas.map((idea, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: plain text in its saved order, and two ideas can read the same.
         <li key={index} className="finding-idea">
           <Icon name="flask" size={IDEA_ICON_SIZE} />
-          <span>{idea}</span>
+          <span id={`${ideaId}-${index}`} className="finding-idea__text">
+            {idea}
+          </span>
+          {onDraft && (
+            <Button
+              icon="plus"
+              aria-describedby={`${ideaId}-${index}`}
+              onClick={() => onDraft(idea)}
+            >
+              Draft Test
+            </Button>
+          )}
         </li>
       ))}
     </ul>
@@ -115,7 +134,7 @@ function Ideas({ ideas }: { readonly ideas: readonly string[] }): ReactElement {
 }
 
 /** The finding: its headline and numbers, what was tested and why, what was learned and what's next. */
-export function FindingCard({ facts, finding, onEdit }: FindingCardProps): ReactElement {
+export function FindingCard({ facts, finding, onEdit, onDraft }: FindingCardProps): ReactElement {
   const titleId = useId();
   const summary = findingSummary(facts);
   const numbers = findingNumbers(facts, Date.now());
@@ -162,7 +181,7 @@ export function FindingCard({ facts, finding, onEdit }: FindingCardProps): React
       </FindingSection>
       <FindingSection title="Test Next">
         {finding.next.length > 0 ? (
-          <Ideas ideas={finding.next} />
+          <Ideas ideas={finding.next} onDraft={onDraft} />
         ) : (
           <Empty>No ideas written yet.</Empty>
         )}

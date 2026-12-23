@@ -4,6 +4,7 @@ import { type FormEvent, type ReactElement, useId, useRef, useState } from 'reac
 import { ApiError } from '../../api/client';
 import { goalsQuery } from '../../api/queries';
 import type { Site } from '../../api/schemas';
+import { asSentence } from '../../format';
 import { keyFromName } from '../../keys';
 import { platformLabel } from '../../platforms';
 import { AudienceStep } from './AudienceStep';
@@ -31,10 +32,6 @@ interface ExperimentSheetProps {
   readonly initial?: Partial<ExperimentDraft>;
 }
 
-function sentence(message: string): string {
-  return /[.!?]$/.test(message) ? message : `${message}.`;
-}
-
 function isKeyConflict(error: Error | null): boolean {
   return error instanceof ApiError && error.code === 'conflict';
 }
@@ -46,7 +43,8 @@ function startingDraft(goalKeys: readonly string[], initial?: Partial<Experiment
 
 /**
  * New Experiment: four steps, as the canvas draws them, ending in a draft or
- * a launched test. Give it a new `key` for each opening so it starts fresh.
+ * a launched test. Render it only while it's open, so each opening starts
+ * fresh and nothing asks for goals in the meantime.
  */
 export function ExperimentSheet({
   isOpen,
@@ -114,7 +112,7 @@ export function ExperimentSheet({
         onError: (error) => {
           // The only conflict a new test meets is a key another test has.
           if (isKeyConflict(error)) {
-            setErrors({ key: sentence(error.message) });
+            setErrors({ key: asSentence(error.message) });
             setStep('details');
           }
         },

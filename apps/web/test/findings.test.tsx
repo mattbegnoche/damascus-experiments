@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Goal } from '../src/api/schemas';
 import { SIGNED_IN, type StubRoutes, sentBodies, stubApi } from './support/api';
 import {
   DEMO_FORM,
@@ -16,11 +17,19 @@ import {
   SITE_FINDINGS,
 } from './support/findings';
 import { EXPERIMENTS, NOW, RUNNING, SITE } from './support/fixtures';
+import { CLICK_GOAL } from './support/goals';
 import { renderApp } from './support/render';
 import { goalResult } from './support/results';
 import { fakeWorker } from './support/worker';
 
 const NOW_ISO = new Date(NOW).toISOString();
+/** The goal the hero test counted, still on the site. */
+const DEMO_FORM_GOAL: Goal = {
+  ...CLICK_GOAL,
+  id: 'goal_demo_form',
+  key: 'demo-form',
+  name: 'Demo Form Submission',
+};
 const SAVE_KEY = `PUT /api/experiments/${HERO.id}/finding`;
 
 /** The page beside the sidebar. */
@@ -75,6 +84,31 @@ describe('findings', () => {
     vi.useRealTimers();
   });
 
+  it('drafts the next test from an idea, starting from what this one taught', async () => {
+    stubFindings({ [`GET /api/sites/${SITE.id}/goals`]: { data: [CLICK_GOAL, DEMO_FORM_GOAL] } });
+    const { user } = await openHero();
+    const [idea = ''] = HERO_FINDING.next;
+
+    await user.click(await page().findByRole('button', { name: 'Draft Test', description: idea }));
+    const sheet = within(await screen.findByRole('dialog', { name: /^New Experiment/ }));
+
+    expect(sheet.getByRole('textbox', { name: 'Name' })).toHaveProperty('value', idea);
+    expect(sheet.getByRole('textbox', { name: 'Key' })).toHaveProperty(
+      'value',
+      'use-outcome-first-wording-in-the-pricing-page-heading',
+    );
+    expect(sheet.getByRole('textbox', { name: 'Hypothesis' })).toHaveProperty(
+      'value',
+      'Builds on “Homepage hero headline”: Naming the outcome beat naming the product.',
+    );
+    await user.click(sheet.getByRole('button', { name: 'Continue to Variants' }));
+    await user.click(await sheet.findByRole('button', { name: 'Continue to Goal' }));
+    expect(await sheet.findByRole('combobox', { name: 'Goal' })).toHaveProperty(
+      'value',
+      'demo-form',
+    );
+  });
+
   it('opens a finished test on what it taught', async () => {
     stubFindings();
     await openHero();
@@ -100,7 +134,7 @@ describe('findings', () => {
     const why = page().getByRole('region', { name: 'Why We Ran It' });
     expect(within(why).getByText(HERO.hypothesis ?? '')).toBeTruthy();
     expect(items('What We Learned')).toEqual(HERO_FINDING.learned);
-    expect(items('Test Next')).toEqual(HERO_FINDING.next);
+    expect(items('Test Next')).toEqual(HERO_FINDING.next.map((idea) => `${idea}Draft Test`));
     expect(items('Outcome')).toEqual([
       'Variant B wonDeclared Dec 17',
       'Declared at 98.7%chance to beat control, short of the 99% to be sure',

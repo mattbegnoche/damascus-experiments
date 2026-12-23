@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  asSentence,
   formatChance,
   formatCount,
   formatDate,
@@ -67,5 +68,17 @@ describe('formatting', () => {
     expect(testDay(startedAt, Date.parse('2026-12-23T18:28:23.548Z'))).toBe(2);
     expect(testDay(startedAt, Date.parse('2027-01-04T18:00:00Z'))).toBe(13);
     expect(testDay(startedAt, Date.parse('2026-12-20T00:00:00Z'))).toBe(1);
+  });
+});
+
+describe('asSentence', () => {
+  it('ends text with a full stop unless it already ends a sentence', () => {
+    expect(asSentence('This site already has an experiment with that key')).toBe(
+      'This site already has an experiment with that key.',
+    );
+    expect(asSentence('Naming the outcome beat naming the product.')).toBe(
+      'Naming the outcome beat naming the product.',
+    );
+    expect(asSentence('Did it work?')).toBe('Did it work?');
   });
 });

@@ -29,6 +29,11 @@ const dayYearFormat = new Intl.DateTimeFormat(LOCALE, {
   year: 'numeric',
 });
 
+/** Text ending in a full stop, unless it already ends a sentence: for messages from the Worker. */
+export function asSentence(text: string): string {
+  return /[.!?]$/.test(text) ? text : `${text}.`;
+}
+
 /** A conversion rate, such as 4.09%. */
 export function formatRate(rate: number | null): string {
   return rate === null ? MISSING : rateFormat.format(rate);

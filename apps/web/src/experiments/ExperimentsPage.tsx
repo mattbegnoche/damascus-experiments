@@ -17,13 +17,10 @@ export function ExperimentsPage(): ReactElement {
   const { data: sites } = useSuspenseQuery(sitesQuery);
   const { data: experiments } = useSuspenseQuery(experimentsQuery(siteId));
   const [isCreating, setIsCreating] = useState(false);
-  // Each opening starts the sheet afresh.
-  const [openings, setOpenings] = useState(0);
   const site = sites.find((candidate) => candidate.id === siteId);
   const title = FILTER_LABELS[status];
 
   function create(): void {
-    setOpenings((count) => count + 1);
     setIsCreating(true);
   }
 
@@ -70,13 +67,8 @@ export function ExperimentsPage(): ReactElement {
           />
         </Card>
       )}
-      {site && (
-        <ExperimentSheet
-          key={openings}
-          isOpen={isCreating}
-          onClose={() => setIsCreating(false)}
-          site={site}
-        />
+      {site && isCreating && (
+        <ExperimentSheet isOpen onClose={() => setIsCreating(false)} site={site} />
       )}
     </div>
   );

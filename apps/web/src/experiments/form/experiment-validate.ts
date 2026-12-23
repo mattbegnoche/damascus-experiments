@@ -1,5 +1,6 @@
 import { type ExperimentInput, KEY_PATTERN } from '@damascus/core';
 import { experimentInputSchema } from '@damascus/core/schema';
+import { asSentence } from '../../format';
 import {
   fieldSpec,
   isListOp,
@@ -263,17 +264,16 @@ function schemaField(path: readonly PropertyKey[], draft: ExperimentDraft): stri
   return typeof first === 'string' && SCHEMA_FIELDS.has(first) ? first : 'form';
 }
 
-function sentence(message: string): string {
-  return /[.!?]$/.test(message) ? message : `${message}.`;
-}
-
 /** The test the Worker will take, or what to fix and the first step that shows it. */
 export function validateExperiment(draft: ExperimentDraft): ExperimentResult {
   const checks = EXPERIMENT_STEPS.flatMap((step) => STEP_CHECKS[step](draft));
   const parsed = experimentInputSchema.safeParse(experimentBody(draft));
   const fromSchema: ErrorEntry[] = parsed.success
     ? []
-    : parsed.error.issues.map((issue) => [schemaField(issue.path, draft), sentence(issue.message)]);
+    : parsed.error.issues.map((issue) => [
+        schemaField(issue.path, draft),
+        asSentence(issue.message),
+      ]);
   // The form's own words come first, so they win over the schema's for the same field.
   const errors = firstPerField([...checks, ...fromSchema]);
   if (parsed.success && Object.keys(errors).length === 0) {
