@@ -648,3 +648,17 @@ body {
   font-size: var(--dx-font-size-small);
   color: var(--dx-color-text-secondary);
 }
+
+/* A page rule: the kind of match, then the path beside it */
+
+.page-rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--dx-space-8);
+}
+
+.page-rule__path {
+  flex: 1;
+  min-width: 200px;
+}

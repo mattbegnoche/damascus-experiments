@@ -58,7 +58,6 @@ export const GOAL_TYPE_ICONS: Readonly<Record<GoalType, IconName>> = {
 };
 
 const ALL_PAGES: PageMatch = { match: 'all', path: '/', ignoreQuery: true };
-const KEY_MAX_LENGTH = 63;
 const DEFAULT_SECONDS = '60';
 const DEFAULT_DEPTH: ScrollDepth = 75;
 
@@ -85,18 +84,6 @@ export const NEW_DRAFT: GoalDraft = {
   count: 'once',
   value: '',
 };
-
-/** A key for a new goal: the name in lowercase letters and digits, joined by dashes. */
-export function keyFromName(name: string): string {
-  return name
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+/, '')
-    .slice(0, KEY_MAX_LENGTH)
-    .replace(/-+$/, '');
-}
 
 function settingsDraft(goal: Goal): Partial<GoalDraft> {
   switch (goal.type) {

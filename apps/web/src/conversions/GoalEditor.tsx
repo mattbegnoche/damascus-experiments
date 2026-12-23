@@ -9,6 +9,7 @@ import { createGoal, deleteGoal, forgetGoal, storeGoal, updateGoal } from '../ap
 import type { Goal } from '../api/schemas';
 import { useApiMutation } from '../api/use-api-mutation';
 import { ConfirmDialog } from '../experiments/actions/ConfirmDialog';
+import { keyFromName } from '../keys';
 import { GoalTypeFields } from './GoalTypeFields';
 import {
   type DraftErrors,
@@ -18,7 +19,6 @@ import {
   GOAL_TYPE_LABELS,
   type GoalCount,
   type GoalDraft,
-  keyFromName,
   validateDraft,
 } from './goal-form';
 

@@ -1,7 +1,7 @@
-import type { PageMatch } from '@damascus/core';
-import { PAGE_MATCHES, SCROLL_DEPTHS } from '@damascus/core/schema';
-import { CodeBlock, SegmentedControl, Select, Switch, TextField } from '@damascus/ui';
+import { SCROLL_DEPTHS } from '@damascus/core/schema';
+import { CodeBlock, SegmentedControl, Switch, TextField } from '@damascus/ui';
 import { type ReactElement, type ReactNode, useId } from 'react';
+import { PageRuleField } from '../forms/PageRuleField';
 import {
   clickHint,
   convertSnippet,
@@ -9,16 +9,6 @@ import {
   type GoalDraft,
   type ScrollDepth,
 } from './goal-form';
-
-type PageMatchKind = PageMatch['match'];
-
-const MATCH_LABELS: Readonly<Record<PageMatchKind, string>> = {
-  all: 'All pages',
-  exact: 'Is exactly',
-  starts_with: 'Starts with',
-  contains: 'Contains',
-  ends_with: 'Ends with',
-};
 
 const DEPTH_OPTIONS = SCROLL_DEPTHS.map((depth) => ({ value: String(depth), label: `${depth}%` }));
 
@@ -29,54 +19,8 @@ interface GoalTypeFieldsProps {
   readonly onChange: (changes: Partial<GoalDraft>) => void;
 }
 
-function isPageMatchKind(value: string): value is PageMatchKind {
-  return (PAGE_MATCHES as readonly string[]).includes(value);
-}
-
 function isScrollDepth(value: number): value is ScrollDepth {
   return (SCROLL_DEPTHS as readonly number[]).includes(value);
-}
-
-interface PageRuleFieldProps {
-  readonly label: string;
-  readonly page: PageMatch;
-  readonly error: string | undefined;
-  readonly onChange: (page: PageMatch) => void;
-}
-
-/** Which pages a goal listens on: every page, or paths matching a rule. */
-function PageRuleField({ label, page, error, onChange }: PageRuleFieldProps): ReactElement {
-  return (
-    <div className="page-rule">
-      <Select
-        label={label}
-        value={page.match}
-        onChange={(event) => {
-          if (isPageMatchKind(event.target.value)) {
-            onChange({ ...page, match: event.target.value });
-          }
-        }}
-      >
-        {PAGE_MATCHES.map((match) => (
-          <option key={match} value={match}>
-            {MATCH_LABELS[match]}
-          </option>
-        ))}
-      </Select>
-      {page.match !== 'all' && (
-        <TextField
-          label="Path"
-          isLabelHidden
-          isMonospace
-          placeholder="/thank-you"
-          value={page.path}
-          onChange={(event) => onChange({ ...page, path: event.target.value })}
-          error={error}
-          className="page-rule__path"
-        />
-      )}
-    </div>
-  );
 }
 
 interface SwitchFieldProps {
@@ -125,6 +69,7 @@ export function GoalTypeFields({
   const pages = (label = 'Pages') => (
     <PageRuleField
       label={label}
+      placeholder="/thank-you"
       page={draft.page}
       error={errors.path}
       onChange={(page) => onChange({ page })}
