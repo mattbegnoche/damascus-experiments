@@ -1,0 +1,75 @@
+/*
+ * Radio cards, as the Declare screen draws "Who Ships It": each option is a
+ * tinted card with a round mark, a label and a line of explanation.
+ */
+
+.dx-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dx-space-8);
+  min-width: 0;
+}
+
+.dx-radio {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dx-space-10);
+  padding: var(--dx-space-10) var(--dx-space-12);
+  border-radius: var(--dx-radius-inner);
+  corner-shape: squircle;
+  background: var(--dx-color-fill);
+  text-align: start;
+}
+
+.dx-radio:has(.dx-radio__input:checked) {
+  background: var(--dx-color-accent-tint);
+}
+
+.dx-radio:has(.dx-radio__input:disabled) {
+  opacity: var(--dx-opacity-disabled);
+}
+
+.dx-radio__input {
+  appearance: none;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+  border: 1.5px solid var(--dx-color-border-checkbox);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.dx-radio__input:checked {
+  border-color: var(--dx-color-accent);
+  /* A white dot on the accent, as in the canvas. */
+  background: radial-gradient(
+    circle,
+    var(--dx-color-on-accent) 0 3px,
+    var(--dx-color-accent) 3.5px
+  );
+}
+
+.dx-radio__input:focus-visible {
+  outline: var(--dx-focus-ring);
+  outline-offset: var(--dx-focus-ring-offset);
+}
+
+.dx-radio__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dx-space-2);
+  min-width: 0;
+}
+
+.dx-radio__label {
+  font-size: var(--dx-font-size-body);
+  font-weight: var(--dx-font-weight-semibold);
+}
+
+.dx-radio__description {
+  color: var(--dx-color-text-secondary);
+  font-size: var(--dx-font-size-small);
+  line-height: var(--dx-line-height-snug);
+}

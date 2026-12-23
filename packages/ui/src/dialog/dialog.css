@@ -1,0 +1,82 @@
+/*
+ * Dialogs, as the Confirm and Declare screens draw them: a raised surface
+ * over a pale backdrop. Alerts center a short question over stacked buttons;
+ * sheets are wider, with their buttons in a row at the end.
+ */
+
+.dx-dialog {
+  box-sizing: border-box;
+  max-width: calc(100vw - var(--dx-space-24) * 2);
+  max-height: calc(100dvh - var(--dx-space-24) * 2);
+  overflow: auto;
+  margin: auto;
+  border: 0;
+  border-radius: var(--dx-radius-window);
+  corner-shape: squircle;
+  /* The browser's own dialog colors would win over inherited ones. */
+  color: var(--dx-color-text);
+  background: var(--dx-color-surface-raised);
+  box-shadow: var(--dx-shadow-popover);
+  font-family: var(--dx-font-sans);
+  font-size: var(--dx-font-size-body);
+}
+
+.dx-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dx-dialog::backdrop {
+  /* Older browsers don't pass custom properties to ::backdrop. */
+  background: var(--dx-color-backdrop, rgba(225, 228, 234, 0.55));
+}
+
+.dx-dialog__title {
+  margin: 0;
+  font-weight: var(--dx-font-weight-bold);
+  line-height: var(--dx-line-height-snug);
+}
+
+.dx-dialog__description {
+  margin: 0;
+  color: var(--dx-color-text-secondary);
+  font-size: var(--dx-font-size-small);
+  line-height: var(--dx-line-height-relaxed);
+}
+
+.dx-dialog__actions {
+  display: flex;
+  gap: var(--dx-space-8);
+  margin-top: var(--dx-space-4);
+}
+
+.dx-dialog[data-layout="alert"] {
+  width: 380px;
+  padding: var(--dx-space-22) var(--dx-space-22) var(--dx-space-18);
+  align-items: center;
+  gap: var(--dx-space-12);
+  text-align: center;
+}
+
+.dx-dialog[data-layout="alert"] .dx-dialog__title {
+  font-size: var(--dx-font-size-headline);
+}
+
+.dx-dialog[data-layout="alert"] .dx-dialog__actions {
+  flex-direction: column;
+  align-self: stretch;
+}
+
+.dx-dialog[data-layout="sheet"] {
+  width: 560px;
+  padding: var(--dx-space-22) var(--dx-space-24) var(--dx-space-20);
+  gap: var(--dx-space-16);
+}
+
+.dx-dialog[data-layout="sheet"] .dx-dialog__title {
+  font-size: var(--dx-font-size-sheet-title);
+}
+
+.dx-dialog[data-layout="sheet"] .dx-dialog__actions {
+  justify-content: flex-end;
+}

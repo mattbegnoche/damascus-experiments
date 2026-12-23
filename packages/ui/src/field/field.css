@@ -153,3 +153,12 @@
 .dx-search__input::placeholder {
   color: var(--dx-color-text-secondary);
 }
+
+/* Text areas take their height from their rows, and people can make them taller. */
+.dx-textarea {
+  height: auto;
+  min-height: var(--dx-size-control);
+  padding: var(--dx-space-8) var(--dx-space-10);
+  line-height: var(--dx-line-height-normal);
+  resize: vertical;
+}

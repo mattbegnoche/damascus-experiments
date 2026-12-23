@@ -1,11 +1,14 @@
 import type { ReactElement } from 'react';
 import {
   Checkbox,
+  RadioGroup,
+  type RadioOption,
   SearchField,
   SegmentedControl,
   type SegmentedOption,
   Select,
   Switch,
+  TextArea,
   TextField,
 } from '../../src';
 import { Row, Section } from './Section';
@@ -14,6 +17,19 @@ const APPEARANCES: readonly SegmentedOption<string>[] = [
   { value: 'system', label: 'System' },
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
+];
+
+const SHIPPERS: readonly RadioOption<string>[] = [
+  {
+    value: 'me',
+    label: 'Me, in the Designer',
+    description: 'Damascus gives you a checklist and checks the live site.',
+  },
+  {
+    value: 'agent',
+    label: 'My agent, with the Webflow MCP',
+    description: 'Claude Code removes the control and the attributes; you still publish.',
+  },
 ];
 
 export function FormsSection(): ReactElement {
@@ -35,6 +51,15 @@ export function FormsSection(): ReactElement {
             <option value="starts-with">starts with</option>
           </Select>
           <SearchField aria-label="Search experiments" />
+          <TextArea
+            label="Note for History"
+            defaultValue="Clear win on demo requests; lead quality looked the same in sales review."
+          />
+        </div>
+      </Section>
+      <Section title="Choices">
+        <div className="preview__fields">
+          <RadioGroup label="Who Ships It" options={SHIPPERS} defaultValue="me" />
         </div>
       </Section>
       <Section title="Toggles">

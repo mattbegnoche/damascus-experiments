@@ -1,0 +1,45 @@
+/*
+ * Code to paste elsewhere, as the New Experiment screens draw it: a label
+ * like a field's, then the code in a sunken box. Long lines wrap.
+ */
+
+.dx-code {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dx-space-6);
+  min-width: 0;
+  margin: 0;
+}
+
+.dx-code__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--dx-space-8);
+  min-height: var(--dx-size-control);
+}
+
+.dx-code__label {
+  font-size: var(--dx-font-size-small);
+  font-weight: var(--dx-font-weight-bold);
+}
+
+.dx-code__status {
+  margin-inline-start: auto;
+  color: var(--dx-color-text-secondary);
+  font-size: var(--dx-font-size-small);
+}
+
+.dx-code__body {
+  margin: 0;
+  padding: var(--dx-space-10) var(--dx-space-12);
+  border: 1px solid var(--dx-color-border-subtle);
+  border-radius: var(--dx-radius-inner);
+  corner-shape: squircle;
+  color: var(--dx-color-text);
+  background: var(--dx-color-code);
+  font-family: var(--dx-font-mono);
+  font-size: var(--dx-font-size-small);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
