@@ -13,6 +13,7 @@ interface CreatedBody {
   readonly variants: Experiment['variants'];
   readonly primaryGoal: string;
   readonly secondaryGoals: readonly string[];
+  readonly audience: unknown;
   readonly traffic: number;
 }
 
@@ -40,6 +41,7 @@ export function fakeCreation(initial: readonly Experiment[], now: string): StubR
       hypothesis: body.hypothesis ?? null,
       status: 'draft',
       page: body.page,
+      audience: body.audience,
       traffic: body.traffic,
       variants: body.variants,
       primaryGoal: body.primaryGoal,

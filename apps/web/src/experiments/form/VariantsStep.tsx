@@ -23,15 +23,30 @@ const SDK_PACKAGES: Readonly<Record<string, string>> = {
   next: '@damascus/next',
 };
 
+/** When to deploy the code, before a test launches and once it's live. */
+const DEPLOY_NOTES = {
+  draft:
+    'Deploy it while the test is a draft: everyone sees control, and nothing is counted until the test launches.',
+  live: 'The test is live, so deploy a new variant’s code before saving. Until then, visitors put in it see control and aren’t counted.',
+} as const;
+
 interface VariantsStepProps {
   readonly draft: ExperimentDraft;
   readonly errors: ExperimentErrors;
   readonly site: Site;
+  /** The test is running or paused, so its code is already on the site. */
+  readonly isLive?: boolean;
   readonly onChange: (changes: Partial<ExperimentDraft>) => void;
 }
 
 /** Step 2: the variants, and the code that puts them on the page. */
-export function VariantsStep({ draft, errors, site, onChange }: VariantsStepProps): ReactElement {
+export function VariantsStep({
+  draft,
+  errors,
+  site,
+  isLive = false,
+  onChange,
+}: VariantsStepProps): ReactElement {
   const variantsHeadingId = useId();
   const codeHeadingId = useId();
   const titled = draft.variants.map((variant, index) => ({
@@ -123,8 +138,7 @@ export function VariantsStep({ draft, errors, site, onChange }: VariantsStepProp
             </h3>
             <CodeBlock label={snippet.label} code={snippet.code} />
             <p className="experiment-sheet__note">
-              Deploy it while the test is a draft: everyone sees control, and nothing is counted
-              until the test launches.
+              {isLive ? DEPLOY_NOTES.live : DEPLOY_NOTES.draft}
             </p>
           </section>
         ) : (

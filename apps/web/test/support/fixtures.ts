@@ -30,6 +30,7 @@ function experiment(fields: ExperimentFields): Experiment {
     siteId: SITE.id,
     hypothesis: null,
     page: { match: 'exact', path: '/' },
+    audience: null,
     traffic: 100,
     variants: [
       { key: 'a', name: 'Control', weight: 50 },

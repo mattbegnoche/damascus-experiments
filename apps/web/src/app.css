@@ -601,6 +601,12 @@ body {
   color: var(--dx-color-accent-text);
 }
 
+/* A dialog's fields, one under another. */
+.app-dialog-form {
+  display: grid;
+  gap: var(--dx-space-14);
+}
+
 /* The winner dialog's "What Happens Next", numbered in tiles as the canvas draws it. */
 .declare-steps {
   display: grid;

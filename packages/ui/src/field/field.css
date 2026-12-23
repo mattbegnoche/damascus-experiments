@@ -56,6 +56,13 @@
   font-size: var(--dx-font-size-small);
 }
 
+/* A value that shows but can't change, such as a saved test's key: flat, not sunken. */
+.dx-input[readonly] {
+  color: var(--dx-color-text-secondary);
+  background: var(--dx-color-fill-field);
+  box-shadow: none;
+}
+
 /* Pop-up buttons are glossy like neutral buttons, with up and down arrows at the end. */
 .dx-select {
   position: relative;

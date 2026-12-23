@@ -43,7 +43,12 @@ export const experimentSchema = z.object({
   name: z.string(),
   hypothesis: z.string().nullable(),
   status: z.enum(EXPERIMENT_STATUSES),
-  page: z.object({ match: z.string(), path: z.string() }),
+  page: z.object({ match: z.string(), path: z.string(), ignoreQuery: z.boolean().optional() }),
+  /**
+   * Who the test is for, kept as sent, so a rule a newer Worker adds can't
+   * break the list. The edit sheet checks it before showing it.
+   */
+  audience: z.unknown(),
   traffic: z.number(),
   variants: z.array(variantSchema).min(1),
   primaryGoal: z.string(),

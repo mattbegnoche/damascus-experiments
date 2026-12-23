@@ -30,6 +30,12 @@
   background: var(--dx-color-accent);
 }
 
+/* Edit Experiment: sections to move between freely, where the steps would be. */
+.experiment-sheet__sections {
+  align-self: flex-start;
+  margin-top: calc(var(--dx-space-6) * -1);
+}
+
 .experiment-sheet__form {
   display: grid;
   gap: var(--dx-space-14);
@@ -97,6 +103,19 @@
   align-self: center;
   font-size: var(--dx-font-size-small);
   color: var(--dx-color-text-secondary);
+}
+
+/* Saving starts the results over: said in full, with an amber sign. */
+.experiment-sheet__footnote[data-tone="warning"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dx-space-6);
+  color: var(--dx-color-text);
+}
+
+.experiment-sheet__footnote[data-tone="warning"] .dx-icon {
+  flex: none;
+  color: var(--dx-color-warning);
 }
 
 .experiment-sheet__cancel {

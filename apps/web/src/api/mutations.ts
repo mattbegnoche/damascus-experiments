@@ -1,4 +1,4 @@
-import type { ExperimentInput, FindingInput, GoalInput } from '@damascus/core';
+import type { ExperimentInput, ExperimentUpdate, FindingInput, GoalInput } from '@damascus/core';
 import type { QueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiRequest } from './client';
@@ -48,6 +48,20 @@ export function addExperiment(queryClient: QueryClient, saved: Experiment): void
     return experiments.some((experiment) => experiment.id === saved.id)
       ? experiments.map((experiment) => (experiment.id === saved.id ? saved : experiment))
       : [...experiments, saved];
+  });
+}
+
+/**
+ * Changes the fields sent and keeps the rest. A launched test given a new
+ * split or primary goal starts a new results period.
+ */
+export function updateExperiment(
+  experimentId: string,
+  update: ExperimentUpdate,
+): Promise<Experiment> {
+  return apiRequest(experimentPath(experimentId), experimentSchema, {
+    method: 'PATCH',
+    body: update,
   });
 }
 

@@ -88,23 +88,37 @@ export function stepOf(field: string): ExperimentStep {
 
 type ErrorEntry = readonly [string, string];
 
-function checkDetails(draft: ExperimentDraft): ErrorEntry[] {
-  const name = draft.name.trim();
-  const key = draft.key.trim();
-  const path = draft.page.path.trim();
-  const usesPath = draft.page.match !== 'all';
+/** The fields a finished test still takes. */
+export type NameAndHypothesis = Pick<ExperimentDraft, 'name' | 'hypothesis'>;
+
+function checkText({ name, hypothesis }: NameAndHypothesis): ErrorEntry[] {
+  const trimmed = name.trim();
   const entries: (ErrorEntry | null)[] = [
-    name === '' ? ['name', MESSAGES.name] : null,
-    name.length > LIMITS.name ? ['name', tooLong(LIMITS.name)] : null,
-    key === '' ? ['key', MESSAGES.key] : null,
-    key !== '' && !KEY_PATTERN.test(key) ? ['key', MESSAGES.keyPattern] : null,
-    usesPath && path === '' ? ['path', MESSAGES.path] : null,
-    usesPath && path.length > LIMITS.path ? ['path', tooLong(LIMITS.path)] : null,
-    draft.hypothesis.trim().length > LIMITS.hypothesis
+    trimmed === '' ? ['name', MESSAGES.name] : null,
+    trimmed.length > LIMITS.name ? ['name', tooLong(LIMITS.name)] : null,
+    hypothesis.trim().length > LIMITS.hypothesis
       ? ['hypothesis', tooLong(LIMITS.hypothesis)]
       : null,
   ];
   return entries.filter((entry) => entry !== null);
+}
+
+function checkDetails(draft: ExperimentDraft): ErrorEntry[] {
+  const key = draft.key.trim();
+  const path = draft.page.path.trim();
+  const usesPath = draft.page.match !== 'all';
+  const entries: (ErrorEntry | null)[] = [
+    key === '' ? ['key', MESSAGES.key] : null,
+    key !== '' && !KEY_PATTERN.test(key) ? ['key', MESSAGES.keyPattern] : null,
+    usesPath && path === '' ? ['path', MESSAGES.path] : null,
+    usesPath && path.length > LIMITS.path ? ['path', tooLong(LIMITS.path)] : null,
+  ];
+  return [...checkText(draft), ...entries.filter((entry) => entry !== null)];
+}
+
+/** What to fix in a name and hypothesis before saving them. */
+export function checkNameAndHypothesis(fields: NameAndHypothesis): ExperimentErrors {
+  return firstPerField(checkText(fields));
 }
 
 function checkVariants(draft: ExperimentDraft): ErrorEntry[] {

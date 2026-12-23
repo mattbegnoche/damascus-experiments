@@ -1,14 +1,10 @@
 import { Button, Dialog } from '@damascus/ui';
-import { useQuery } from '@tanstack/react-query';
-import { type FormEvent, type ReactElement, useId, useRef, useState } from 'react';
+import { type FormEvent, type ReactElement, useId, useState } from 'react';
 import { ApiError } from '../../api/client';
-import { goalsQuery } from '../../api/queries';
 import type { Site } from '../../api/schemas';
 import { asSentence } from '../../format';
 import { keyFromName } from '../../keys';
 import { platformLabel } from '../../platforms';
-import { AudienceStep } from './AudienceStep';
-import { DetailsStep } from './DetailsStep';
 import {
   EXPERIMENT_STEPS,
   type ExperimentDraft,
@@ -17,11 +13,10 @@ import {
   STEP_BUTTON_LABELS,
   STEP_LABELS,
 } from './experiment-draft';
-import { errorsAfterChange } from './experiment-errors';
-import { checkStep, type ExperimentErrors, validateExperiment } from './experiment-validate';
-import { GoalStep } from './GoalStep';
+import { checkStep, validateExperiment } from './experiment-validate';
+import { StepFields } from './StepFields';
 import { type UnlaunchedDraft, useCreateExperiment } from './use-create-experiment';
-import { VariantsStep } from './VariantsStep';
+import { useExperimentForm } from './use-experiment-form';
 import './experiment-sheet.css';
 
 interface ExperimentSheetProps {
@@ -53,35 +48,28 @@ export function ExperimentSheet({
   initial,
 }: ExperimentSheetProps): ReactElement {
   const formId = useId();
-  // A goal made in the tab Add Conversion opens shows up on coming back here.
-  const goals = useQuery({ ...goalsQuery(site.id), refetchOnWindowFocus: 'always' });
-  const [draft, setDraft] = useState<ExperimentDraft>(() =>
-    startingDraft(goals.data?.map((goal) => goal.key) ?? [], initial),
-  );
+  const form = useExperimentForm(site.id, (goalKeys) => startingDraft(goalKeys, initial));
+  const { draft, step } = form;
   const [isKeyTyped, setIsKeyTyped] = useState(initial?.key !== undefined);
-  const [step, setStep] = useState<ExperimentStep>('details');
-  const [errors, setErrors] = useState<ExperimentErrors>({});
   const [unlaunched, setUnlaunched] = useState<UnlaunchedDraft | null>(null);
-  const ruleIds = useRef(0);
   const { submit, relaunch, open } = useCreateExperiment(site.id, setUnlaunched);
   const index = EXPERIMENT_STEPS.indexOf(step);
   const previous = EXPERIMENT_STEPS[index - 1];
   const following = EXPERIMENT_STEPS[index + 1];
 
   function change(changes: Partial<ExperimentDraft>): void {
-    const next = { ...draft, ...changes };
-    setDraft(next);
-    setErrors((current) => errorsAfterChange(current, draft, next));
+    form.change(changes);
     submit.reset();
   }
 
   function goTo(next: ExperimentStep): void {
-    setErrors({});
-    const [onlyGoal] = goals.data ?? [];
-    if (next === 'goal' && draft.primaryGoal === '' && goals.data?.length === 1 && onlyGoal) {
+    form.setErrors({});
+    const goals = form.goals.goals ?? [];
+    const [onlyGoal] = goals;
+    if (next === 'goal' && draft.primaryGoal === '' && goals.length === 1 && onlyGoal) {
       change({ primaryGoal: onlyGoal.key });
     }
-    setStep(next);
+    form.setStep(next);
   }
 
   function handleContinue(event: FormEvent<HTMLFormElement>): void {
@@ -92,7 +80,7 @@ export function ExperimentSheet({
     }
     const stepErrors = checkStep(draft, step);
     if (Object.keys(stepErrors).length > 0) {
-      setErrors(stepErrors);
+      form.setErrors(stepErrors);
       return;
     }
     goTo(following);
@@ -101,74 +89,27 @@ export function ExperimentSheet({
   function save(launch: boolean): void {
     const result = validateExperiment(draft);
     if (!result.ok) {
-      setErrors(result.errors);
-      setStep(result.step);
+      form.setErrors(result.errors);
+      form.setStep(result.step);
       return;
     }
-    setErrors({});
+    form.setErrors({});
     submit.mutate(
       { input: result.input, launch },
       {
         onError: (error) => {
           // The only conflict a new test meets is a key another test has.
           if (isKeyConflict(error)) {
-            setErrors({ key: asSentence(error.message) });
-            setStep('details');
+            form.setErrors({ key: asSentence(error.message) });
+            form.setStep('details');
           }
         },
       },
     );
   }
 
-  function renderStep(): ReactElement {
-    switch (step) {
-      case 'details':
-        return (
-          <DetailsStep
-            draft={draft}
-            errors={errors}
-            onNameChange={(name) =>
-              change(isKeyTyped ? { name } : { name, key: keyFromName(name) })
-            }
-            onKeyChange={(key) => {
-              setIsKeyTyped(true);
-              change({ key });
-            }}
-            onChange={change}
-          />
-        );
-      case 'variants':
-        return <VariantsStep draft={draft} errors={errors} site={site} onChange={change} />;
-      case 'goal':
-        return (
-          <GoalStep
-            draft={draft}
-            errors={errors}
-            siteId={site.id}
-            goalsState={{
-              goals: goals.data,
-              isError: goals.isError,
-              retry: () => void goals.refetch(),
-            }}
-            onChange={change}
-          />
-        );
-      case 'audience':
-        return (
-          <AudienceStep
-            draft={draft}
-            errors={errors}
-            nextRuleId={() => {
-              ruleIds.current += 1;
-              return ruleIds.current;
-            }}
-            onChange={change}
-          />
-        );
-    }
-  }
-
-  const refusal = submit.error && !isKeyConflict(submit.error) ? submit.error.message : errors.form;
+  const refusal =
+    submit.error && !isKeyConflict(submit.error) ? submit.error.message : form.errors.form;
   // The install step names the platform its code is for, as the canvas does.
   const stepText = [
     `Step ${index + 1} of ${EXPERIMENT_STEPS.length}`,
@@ -256,7 +197,18 @@ export function ExperimentSheet({
         </p>
       ) : (
         <form id={formId} className="experiment-sheet__form" noValidate onSubmit={handleContinue}>
-          {renderStep()}
+          <StepFields
+            form={form}
+            site={site}
+            onChange={change}
+            onNameChange={(name) =>
+              change(isKeyTyped ? { name } : { name, key: keyFromName(name) })
+            }
+            onKeyChange={(key) => {
+              setIsKeyTyped(true);
+              change({ key });
+            }}
+          />
           {refusal && (
             <p role="alert" className="app-dialog-error">
               {refusal}

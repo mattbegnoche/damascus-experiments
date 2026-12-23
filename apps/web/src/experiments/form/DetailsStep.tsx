@@ -7,11 +7,45 @@ import type { ExperimentErrors } from './experiment-validate';
 const NAME_MAX_LENGTH = 120;
 const HYPOTHESIS_ROWS = 5;
 
+interface TextProps {
+  readonly value: string;
+  readonly error: string | undefined;
+  readonly onChange: (value: string) => void;
+}
+
+/** What the test is called. It takes the focus when its form opens. */
+export function NameField({ value, error, onChange }: TextProps): ReactElement {
+  return (
+    <TextField
+      label="Name"
+      value={value}
+      maxLength={NAME_MAX_LENGTH}
+      data-autofocus
+      onChange={(event) => onChange(event.target.value)}
+      error={error}
+    />
+  );
+}
+
+export function HypothesisField({ value, error, onChange }: TextProps): ReactElement {
+  return (
+    <TextArea
+      label="Hypothesis"
+      rows={HYPOTHESIS_ROWS}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      hint="Optional. What you expect to happen, and why. It shows with the test’s findings."
+      error={error}
+    />
+  );
+}
+
 interface DetailsStepProps {
   readonly draft: ExperimentDraft;
   readonly errors: ExperimentErrors;
   readonly onNameChange: (name: string) => void;
-  readonly onKeyChange: (key: string) => void;
+  /** Left out for a saved test, whose key shows but can't change. */
+  readonly onKeyChange?: (key: string) => void;
   readonly onChange: (changes: Partial<ExperimentDraft>) => void;
 }
 
@@ -26,19 +60,13 @@ export function DetailsStep({
   return (
     <div className="experiment-sheet__columns">
       <div className="experiment-sheet__column">
-        <TextField
-          label="Name"
-          value={draft.name}
-          maxLength={NAME_MAX_LENGTH}
-          data-autofocus
-          onChange={(event) => onNameChange(event.target.value)}
-          error={errors.name}
-        />
+        <NameField value={draft.name} error={errors.name} onChange={onNameChange} />
         <TextField
           label="Key"
           isMonospace
           value={draft.key}
-          onChange={(event) => onKeyChange(event.target.value)}
+          readOnly={onKeyChange === undefined}
+          onChange={(event) => onKeyChange?.(event.target.value)}
           hint="Your site’s code names the test by its key. It can’t change once saved."
           error={errors.key}
         />
@@ -51,13 +79,10 @@ export function DetailsStep({
         />
       </div>
       <div className="experiment-sheet__column">
-        <TextArea
-          label="Hypothesis"
-          rows={HYPOTHESIS_ROWS}
+        <HypothesisField
           value={draft.hypothesis}
-          onChange={(event) => onChange({ hypothesis: event.target.value })}
-          hint="Optional. What you expect to happen, and why. It shows with the test’s findings."
           error={errors.hypothesis}
+          onChange={(hypothesis) => onChange({ hypothesis })}
         />
       </div>
     </div>

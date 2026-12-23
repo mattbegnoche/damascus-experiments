@@ -1,5 +1,5 @@
 import { Button } from '@damascus/ui';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { type ReactElement, useState } from 'react';
 import {
@@ -8,17 +8,19 @@ import {
   forgetExperiment,
   type StatusAction,
 } from '../../api/mutations';
-import { resultsQuery } from '../../api/queries';
+import { resultsQuery, sitesQuery } from '../../api/queries';
 import type { Experiment } from '../../api/schemas';
 import { useApiMutation, useSaveExperiment } from '../../api/use-api-mutation';
 import { primaryGoal } from '../../results/goals';
 import type { VariantLabel } from '../../results/variant-labels';
 import { titlesByKey } from '../../results/variant-labels';
+import { EditDetailsDialog } from '../form/EditDetailsDialog';
+import { EditExperimentSheet } from '../form/EditExperimentSheet';
 import { archiveCopy, deleteDraftCopy } from './action-copy';
 import { ConfirmDialog } from './ConfirmDialog';
 import { DeclareWinnerDialog } from './DeclareWinnerDialog';
 
-type OpenDialog = 'winner' | 'archive' | 'delete' | null;
+type OpenDialog = 'edit' | 'winner' | 'archive' | 'delete' | null;
 
 interface ExperimentActionsProps {
   readonly experiment: Experiment;
@@ -74,7 +76,30 @@ function StatusButtons({ experiment, isBusy, run, open }: StatusButtonsProps): R
   }
 }
 
-/** Launches, pauses, resumes, ends and removes a test, asking first when it can't be undone. */
+interface EditorProps {
+  readonly experiment: Experiment;
+  readonly onClose: () => void;
+}
+
+/**
+ * What Edit Test opens: every field for a draft or a launched test, and only
+ * the name and hypothesis for one that has finished.
+ */
+function Editor({ experiment, onClose }: EditorProps): ReactElement | null {
+  const { data: sites } = useSuspenseQuery(sitesQuery);
+  const site = sites.find((candidate) => candidate.id === experiment.siteId);
+  if (experiment.status === 'completed' || experiment.status === 'archived') {
+    return <EditDetailsDialog isOpen onClose={onClose} experiment={experiment} />;
+  }
+  return site ? (
+    <EditExperimentSheet isOpen onClose={onClose} site={site} experiment={experiment} />
+  ) : null;
+}
+
+/**
+ * Edits, launches, pauses, resumes, ends and removes a test, asking first
+ * when it can't be undone.
+ */
 export function ExperimentActions({ experiment, labels }: ExperimentActionsProps): ReactElement {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -105,6 +130,7 @@ export function ExperimentActions({ experiment, labels }: ExperimentActionsProps
   return (
     <>
       <div className="app-page__actions">
+        <Button onClick={() => setOpenDialog('edit')}>Edit Test</Button>
         <StatusButtons
           experiment={experiment}
           isBusy={statusChange.isPending}
@@ -117,6 +143,7 @@ export function ExperimentActions({ experiment, labels }: ExperimentActionsProps
           {statusChange.error.message}
         </p>
       )}
+      {openDialog === 'edit' && <Editor experiment={experiment} onClose={closeDialog} />}
       <DeclareWinnerDialog
         isOpen={openDialog === 'winner'}
         onClose={closeDialog}

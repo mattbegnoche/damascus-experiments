@@ -2,7 +2,7 @@
 
 Flicker-free A/B testing for Webflow, Astro and Next.js marketing sites, running in your own Cloudflare account.
 
-> **Status: early.** The Cloudflare Worker, the Astro integration and the Next.js SDK work, and end-to-end tests cover them in Chromium and WebKit. The Worker serves a web app for creating tests and reading their results; you still add sites with the API, and nothing is on npm yet. Webflow support is next. See the [roadmap](docs/roadmap.md).
+> **Status: early.** The Cloudflare Worker, the Astro integration and the Next.js SDK work, and end-to-end tests cover them in Chromium and WebKit. The Worker serves a web app for creating and editing tests and reading their results; you still add sites with the API, and nothing is on npm yet. Webflow support is next. See the [roadmap](docs/roadmap.md).
 
 ## Why
 

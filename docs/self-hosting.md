@@ -71,7 +71,7 @@ To change the token later, run `pnpm exec wrangler secret put API_TOKEN` in `pac
 
 ## 6. Create a site, a goal and a test
 
-Sites are created with the API. Once the site exists, you can do the rest in the web app: add a goal on the site's Conversions page, then create the test with New Experiment, which also shows the code to put on your page. The commands below do all of it with the API.
+Sites are created with the API. Once the site exists, you can do the rest in the web app: add a goal on the site's Conversions page, then create the test with New Experiment, which also shows the code to put on your page. Edit Test on the test's page changes it later: a running test takes any change, but a new split or primary goal starts its results over. The commands below do all of it with the API.
 
 Every API response is JSON: `{ "ok": true, "data": … }`, or `{ "ok": false, "error": { "code", "message" } }`. These commands use `jq` to pick out IDs.
 

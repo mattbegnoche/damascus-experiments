@@ -1,5 +1,6 @@
+import { experimentUpdateSchema } from '@damascus/core/schema';
 import type { Experiment } from '../../src/api/schemas';
-import type { StubRoute, StubRoutes } from './api';
+import type { StubAnswer, StubRoute, StubRoutes } from './api';
 import { SITE } from './fixtures';
 
 type Action = 'launch' | 'pause' | 'resume' | 'winner' | 'archive';
@@ -23,6 +24,44 @@ const CHANGES: Readonly<Record<Action, Changes>> = {
 
 const ACTIONS = Object.keys(CHANGES) as Action[];
 
+const LAUNCHED: ReadonlySet<Experiment['status']> = new Set(['running', 'paused']);
+const NOT_FOUND: StubAnswer = {
+  status: 404,
+  error: { code: 'not_found', message: 'Experiment not found' },
+};
+
+function splitOf(variants: Experiment['variants']): string {
+  return variants.map((variant) => `${variant.key}:${variant.weight}`).join(',');
+}
+
+/**
+ * What an edit stores, as the Worker's lifecycle does: an empty hypothesis
+ * is none, and a launched test's new split or primary goal starts a new
+ * results period.
+ */
+type Edit = { readonly saved: Experiment } | { readonly refusal: StubAnswer };
+
+function edited(current: Experiment, body: unknown, now: string): Edit {
+  const parsed = experimentUpdateSchema.safeParse(body);
+  if (!parsed.success) {
+    return { refusal: { status: 400, error: { code: 'invalid_input', message: 'Not an edit' } } };
+  }
+  const { hypothesis, ...update } = parsed.data;
+  const isNewSplit =
+    update.variants !== undefined && splitOf(update.variants) !== splitOf(current.variants);
+  const isNewGoal = update.primaryGoal !== undefined && update.primaryGoal !== current.primaryGoal;
+  const startsNewPeriod = LAUNCHED.has(current.status) && (isNewSplit || isNewGoal);
+  return {
+    saved: {
+      ...current,
+      ...update,
+      ...(hypothesis === undefined ? {} : { hypothesis: hypothesis || null }),
+      ...(startsNewPeriod ? { period: current.period + 1, periodStartedAt: now } : {}),
+      updatedAt: now,
+    },
+  };
+}
+
 /**
  * A stand-in for the Worker's experiment routes on the test site that
  * remembers what the app changes, so a refetch sees it. It doesn't check
@@ -35,7 +74,7 @@ export function fakeWorker(initial: readonly Experiment[], now: string): StubRou
     return ({ body }) => {
       const current = experiments.find((experiment) => experiment.id === id);
       if (!current) {
-        return { status: 404, error: { code: 'not_found', message: 'Experiment not found' } };
+        return NOT_FOUND;
       }
       const saved = { ...current, ...CHANGES[action](current, body, now), updatedAt: now };
       experiments = experiments.map((experiment) => (experiment.id === id ? saved : experiment));
@@ -50,10 +89,27 @@ export function fakeWorker(initial: readonly Experiment[], now: string): StubRou
     };
   }
 
+  function edit(id: string): StubRoute {
+    return ({ body }) => {
+      const current = experiments.find((experiment) => experiment.id === id);
+      if (!current) {
+        return NOT_FOUND;
+      }
+      const result = edited(current, body, now);
+      if ('refusal' in result) {
+        return result.refusal;
+      }
+      const { saved } = result;
+      experiments = experiments.map((experiment) => (experiment.id === id ? saved : experiment));
+      return { data: saved };
+    };
+  }
+
   const perExperiment = initial.flatMap(({ id }) => [
     ...ACTIONS.map(
       (action) => [`POST /api/experiments/${id}/${action}`, save(id, action)] as const,
     ),
+    [`PATCH /api/experiments/${id}`, edit(id)] as const,
     [`DELETE /api/experiments/${id}`, remove(id)] as const,
   ]);
   return Object.fromEntries([
