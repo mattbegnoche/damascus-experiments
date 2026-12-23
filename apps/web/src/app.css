@@ -371,6 +371,11 @@ body {
   text-decoration: none;
 }
 
+/* A link drawn as a button, such as New Conversion. */
+.app-link-button {
+  text-decoration: none;
+}
+
 .app-pending {
   padding: var(--dx-space-24);
   color: var(--dx-color-text-secondary);

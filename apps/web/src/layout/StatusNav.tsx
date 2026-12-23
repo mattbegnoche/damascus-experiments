@@ -28,27 +28,25 @@ export function StatusNav({ siteId, status }: StatusNavProps): ReactElement {
   const counts = experiments === undefined ? undefined : countByFilter(experiments);
 
   return (
-    <nav aria-label="Main" className="app-nav">
-      <div className="app-nav__group">
-        <h2 className="app-nav__heading">Experiments</h2>
-        <ul className="app-nav__list">
-          {visibleFilters(counts ?? NO_COUNTS, status).map((filter) => (
-            <li key={filter}>
-              <Link
-                to="/sites/$siteId"
-                params={{ siteId }}
-                search={{ status: filter }}
-                activeOptions={{ exact: true }}
-                className="app-nav__link"
-              >
-                <Icon name={FILTER_ICONS[filter]} />
-                <span className="app-nav__label">{FILTER_LABELS[filter]}</span>
-                {counts && <span className="app-nav__count">{counts[filter]}</span>}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </nav>
+    <div className="app-nav__group">
+      <h2 className="app-nav__heading">Experiments</h2>
+      <ul className="app-nav__list">
+        {visibleFilters(counts ?? NO_COUNTS, status).map((filter) => (
+          <li key={filter}>
+            <Link
+              to="/sites/$siteId"
+              params={{ siteId }}
+              search={{ status: filter }}
+              activeOptions={{ exact: true }}
+              className="app-nav__link"
+            >
+              <Icon name={FILTER_ICONS[filter]} />
+              <span className="app-nav__label">{FILTER_LABELS[filter]}</span>
+              {counts && <span className="app-nav__count">{counts[filter]}</span>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

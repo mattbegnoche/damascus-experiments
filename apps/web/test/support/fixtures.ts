@@ -36,6 +36,7 @@ function experiment(fields: ExperimentFields): Experiment {
       { key: 'b', name: 'Variant B', weight: 50 },
     ],
     primaryGoal: 'view-all-works',
+    secondaryGoals: [],
     winner: null,
     period: 1,
     periodStartedAt: null,

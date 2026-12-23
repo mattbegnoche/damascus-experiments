@@ -11,8 +11,16 @@ import {
 } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { z } from 'zod';
-import { experimentsQuery, resultsQuery, sessionQuery, sitesQuery } from './api/queries';
+import {
+  conversionCountsQuery,
+  experimentsQuery,
+  goalsQuery,
+  resultsQuery,
+  sessionQuery,
+  sitesQuery,
+} from './api/queries';
 import { SignInPage } from './auth/SignInPage';
+import { ConversionsPage } from './conversions/ConversionsPage';
 import { ExperimentPage } from './experiments/ExperimentPage';
 import { ExperimentsPage } from './experiments/ExperimentsPage';
 import { STATUS_FILTERS } from './experiments/filters';
@@ -112,9 +120,26 @@ const experimentRoute = createRoute({
   notFoundComponent: NotFoundPage,
 });
 
+/** A site's goals, with one open in the editor: its ID, or `new`. */
+const conversionsRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/sites/$siteId/conversions',
+  validateSearch: z.object({ goal: z.string().optional().catch(undefined) }),
+  loader: async ({ context, params }) => {
+    // The counts only add to the list, so the page neither waits for them nor fails with them.
+    void context.queryClient.prefetchQuery(conversionCountsQuery(params.siteId));
+    await Promise.all([
+      context.queryClient.ensureQueryData(goalsQuery(params.siteId)),
+      context.queryClient.ensureQueryData(experimentsQuery(params.siteId)),
+    ]);
+  },
+  component: ConversionsPage,
+  notFoundComponent: NotFoundPage,
+});
+
 const routeTree = rootRoute.addChildren([
   signInRoute,
-  appRoute.addChildren([homeRoute, siteRoute, experimentRoute]),
+  appRoute.addChildren([homeRoute, siteRoute, experimentRoute, conversionsRoute]),
 ]);
 
 /** The app's routes. Tests pass a memory history; in the browser it uses the address bar. */

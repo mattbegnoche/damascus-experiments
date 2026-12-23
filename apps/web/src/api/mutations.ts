@@ -1,8 +1,9 @@
+import type { GoalInput } from '@damascus/core';
 import type { QueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiRequest } from './client';
-import { experimentsQuery, resultsQuery, segment } from './queries';
-import { type Experiment, experimentSchema } from './schemas';
+import { experimentsQuery, goalsQuery, resultsQuery, segment } from './queries';
+import { type Experiment, experimentSchema, type Goal, goalSchema } from './schemas';
 
 /** The status changes that need nothing but the experiment, as the Worker names them. */
 export type StatusAction = 'launch' | 'pause' | 'resume' | 'archive';
@@ -60,4 +61,44 @@ export function forgetExperiment(
     experiments?.filter((experiment) => experiment.id !== experimentId),
   );
   queryClient.removeQueries({ queryKey: resultsQuery(experimentId).queryKey });
+}
+
+function goalPath(goalId: string): string {
+  return `/goals/${segment(goalId)}`;
+}
+
+export function createGoal(siteId: string, input: GoalInput): Promise<Goal> {
+  return apiRequest(`/sites/${segment(siteId)}/goals`, goalSchema, {
+    method: 'POST',
+    body: input,
+  });
+}
+
+/** Replaces the whole goal. Running tests count it the new way from now on. */
+export function updateGoal(goalId: string, input: GoalInput): Promise<Goal> {
+  return apiRequest(goalPath(goalId), goalSchema, { method: 'PUT', body: input });
+}
+
+/** The Worker refuses a goal any experiment measures, archived ones included. */
+export async function deleteGoal(goalId: string): Promise<void> {
+  await apiRequest(goalPath(goalId), deletedSchema, { method: 'DELETE' });
+}
+
+/** Puts a saved goal into its site's list, replacing the old copy or adding it at the end. */
+export function storeGoal(queryClient: QueryClient, saved: Goal): void {
+  queryClient.setQueryData(goalsQuery(saved.siteId).queryKey, (goals) => {
+    if (!goals) {
+      return goals;
+    }
+    return goals.some((goal) => goal.id === saved.id)
+      ? goals.map((goal) => (goal.id === saved.id ? saved : goal))
+      : [...goals, saved];
+  });
+}
+
+/** Takes a deleted goal out of its site's list. */
+export function forgetGoal(queryClient: QueryClient, siteId: string, goalId: string): void {
+  queryClient.setQueryData(goalsQuery(siteId).queryKey, (goals) =>
+    goals?.filter((goal) => goal.id !== goalId),
+  );
 }

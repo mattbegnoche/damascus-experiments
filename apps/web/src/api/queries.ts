@@ -4,7 +4,9 @@ import { z } from 'zod';
 import { ApiError, apiRequest, workerRequest } from './client';
 import type { SessionInfo } from './schemas';
 import {
+  conversionCountSchema,
   experimentSchema,
+  goalSchema,
   healthSchema,
   resultsSchema,
   sessionSchema,
@@ -58,6 +60,23 @@ export function experimentsQuery(siteId: string) {
   return queryOptions({
     queryKey: ['sites', siteId, 'experiments'],
     queryFn: () => apiRequest(`/sites/${segment(siteId)}/experiments`, z.array(experimentSchema)),
+  });
+}
+
+/** The conversions a site's tests can measure. */
+export function goalsQuery(siteId: string) {
+  return queryOptions({
+    queryKey: ['sites', siteId, 'goals'],
+    queryFn: () => apiRequest(`/sites/${segment(siteId)}/goals`, z.array(goalSchema)),
+  });
+}
+
+/** How many conversions each goal counted in the last 30 days. Goals with none are left out. */
+export function conversionCountsQuery(siteId: string) {
+  return queryOptions({
+    queryKey: ['sites', siteId, 'conversion-counts'],
+    queryFn: () =>
+      apiRequest(`/sites/${segment(siteId)}/conversion-counts`, z.array(conversionCountSchema)),
   });
 }
 

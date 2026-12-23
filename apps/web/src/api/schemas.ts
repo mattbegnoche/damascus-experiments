@@ -1,3 +1,4 @@
+import { goalDefinitionSchema } from '@damascus/core/schema';
 import { z } from 'zod';
 
 /**
@@ -46,6 +47,8 @@ export const experimentSchema = z.object({
   traffic: z.number(),
   variants: z.array(variantSchema).min(1),
   primaryGoal: z.string(),
+  /** Keys of the other goals the test measures. Older Workers don't send them. */
+  secondaryGoals: z.array(z.string()).default([]),
   winner: z.string().nullable(),
   period: z.number(),
   periodStartedAt: z.string().nullable(),
@@ -54,6 +57,17 @@ export const experimentSchema = z.object({
   updatedAt: z.string(),
 });
 export type Experiment = z.infer<typeof experimentSchema>;
+
+/** A conversion the site's tests can measure, as the manifest defines it, plus where it lives. */
+export const goalSchema = z.intersection(
+  z.object({ id: z.string(), siteId: z.string() }),
+  goalDefinitionSchema,
+);
+export type Goal = z.infer<typeof goalSchema>;
+
+/** How many conversions one goal counted in a window of days. */
+export const conversionCountSchema = z.object({ goalId: z.string(), conversions: z.number() });
+export type ConversionCount = z.infer<typeof conversionCountSchema>;
 
 export const VERDICT_STATUSES = ['waiting', 'no_winner_yet', 'likely_winner', 'winner'] as const;
 export type VerdictStatus = (typeof VERDICT_STATUSES)[number];

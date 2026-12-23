@@ -29,7 +29,7 @@ const failureSchema = z.object({
 
 const successSchema = z.object({ ok: z.literal(true), data: z.unknown() });
 
-export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface ApiRequestOptions {
   readonly method?: HttpMethod;
