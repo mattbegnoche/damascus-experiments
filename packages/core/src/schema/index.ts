@@ -2,6 +2,7 @@ export * from './audience';
 export * from './common';
 export * from './events';
 export * from './experiment';
+export * from './finding';
 export * from './goal';
 export * from './manifest';
 export * from './page';

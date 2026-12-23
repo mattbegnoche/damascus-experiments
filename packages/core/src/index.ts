@@ -39,6 +39,7 @@ export type {
   ExperimentUpdate,
   Variant,
 } from './schema/experiment';
+export type { FindingInput } from './schema/finding';
 export type { GoalDefinition, GoalInput, GoalType } from './schema/goal';
 export type { Manifest, ManifestExperiment } from './schema/manifest';
 export type { PageMatch } from './schema/page';

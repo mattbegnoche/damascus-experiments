@@ -11,6 +11,7 @@ import {
 import { Hono } from 'hono';
 import { listActivity } from '../../db/activity';
 import { createExperiment, listExperiments } from '../../db/experiments';
+import { listSiteFindings } from '../../db/findings';
 import { listConversionCounts, windowStart } from '../../db/goal-days';
 import { countGoals, createGoal, listGoals } from '../../db/goals';
 import { createSite, deleteSite, listSites, updateSite } from '../../db/sites';
@@ -127,6 +128,10 @@ export const siteRoutes = new Hono<AppEnv>()
     const site = await requireSite(c);
     const since = windowStart(nowIso(), countWindow(c.req.query('days')));
     return successList(c, await listConversionCounts(c.env.DB, site.id, since));
+  })
+  .get('/:siteId/findings', async (c) => {
+    const site = await requireSite(c);
+    return successList(c, await listSiteFindings(c.env.DB, site.id));
   })
   .get('/:siteId/activity', async (c) => {
     const site = await requireSite(c);

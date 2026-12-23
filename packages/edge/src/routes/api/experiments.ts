@@ -1,7 +1,12 @@
 import { analyze, MAX_MANIFEST_EXPERIMENTS } from '@damascus/core';
-import { declareWinnerSchema, experimentUpdateSchema } from '@damascus/core/schema';
+import {
+  declareWinnerSchema,
+  experimentUpdateSchema,
+  findingInputSchema,
+} from '@damascus/core/schema';
 import { Hono } from 'hono';
 import { countServedExperiments, deleteDraft, saveExperiment } from '../../db/experiments';
+import { getFinding, saveFinding } from '../../db/findings';
 import { listGoals } from '../../db/goals';
 import type { PeriodCounts } from '../../db/results';
 import { periodCounts } from '../../db/results';
@@ -145,6 +150,15 @@ export const experimentRoutes = new Hono<AppEnv>()
       },
       goals: measured.map((goal) => goalResults(experiment, goal, counts, startedAt, now)),
     });
+  })
+  .get('/:id/finding', async (c) => {
+    const experiment = await requireExperiment(c);
+    return success(c, await getFinding(c.env.DB, experiment.id));
+  })
+  .put('/:id/finding', async (c) => {
+    const experiment = await requireExperiment(c);
+    const input = await readJson(c, findingInputSchema);
+    return success(c, await saveFinding(c.env.DB, experiment, input, nowIso()));
   })
   .post('/:id/:action', async (c) => {
     const action = c.req.param('action');
