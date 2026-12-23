@@ -35,6 +35,8 @@
   margin: 0;
   font-weight: var(--dx-font-weight-bold);
   line-height: var(--dx-line-height-snug);
+  /* A wrapped question shouldn't leave one word on its last line. */
+  text-wrap: balance;
 }
 
 .dx-dialog__description {
@@ -42,6 +44,7 @@
   color: var(--dx-color-text-secondary);
   font-size: var(--dx-font-size-small);
   line-height: var(--dx-line-height-relaxed);
+  text-wrap: pretty;
 }
 
 .dx-dialog__actions {
