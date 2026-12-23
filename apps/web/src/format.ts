@@ -49,22 +49,48 @@ export function formatShare(share: number): string {
   return shareFormat.format(share * 100);
 }
 
+function roundUplift(uplift: number): number {
+  return Math.round(uplift * UPLIFT_PRECISION) / UPLIFT_PRECISION;
+}
+
+/** Whether an uplift shows as a rise (1), a drop (−1) or no change (0), at the precision it shows. */
+export function upliftDirection(uplift: number): -1 | 0 | 1 {
+  const rounded = roundUplift(uplift);
+  if (rounded > 0) {
+    return 1;
+  }
+  return rounded < 0 ? -1 : 0;
+}
+
+/** How big an uplift is, without its sign, such as 19.4%. */
+export function formatUpliftSize(uplift: number): string {
+  return oneDecimalPercent.format(Math.abs(roundUplift(uplift)));
+}
+
 /** A relative uplift with its sign, such as +19.4% or −2.1%. */
 export function formatUplift(uplift: number | null): string {
   if (uplift === null) {
     return MISSING;
   }
-  const rounded = Math.round(uplift * UPLIFT_PRECISION) / UPLIFT_PRECISION;
-  const magnitude = oneDecimalPercent.format(Math.abs(rounded));
-  if (rounded > 0) {
-    return `+${magnitude}`;
+  const size = formatUpliftSize(uplift);
+  const direction = upliftDirection(uplift);
+  if (direction > 0) {
+    return `+${size}`;
   }
-  return rounded < 0 ? `${MINUS}${magnitude}` : magnitude;
+  return direction < 0 ? `${MINUS}${size}` : size;
 }
 
 /** A count of visitors or conversions, such as 9,214. */
 export function formatCount(count: number): string {
   return countFormat.format(count);
+}
+
+/** Whole days, such as 14 days, or "Under a day" when there are none. */
+export function formatDays(days: number): string {
+  if (days < 1) {
+    return 'Under a day';
+  }
+  return days === 1 ? '1 day' : `${formatCount(days)} days`;
 }
 
 /** A day in the reader's time zone, such as Dec 3; the year shows only when it isn't this one. */

@@ -1,9 +1,23 @@
-import type { GoalInput } from '@damascus/core';
+import type { FindingInput, GoalInput } from '@damascus/core';
 import type { QueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiRequest } from './client';
-import { experimentsQuery, goalsQuery, resultsQuery, segment } from './queries';
-import { type Experiment, experimentSchema, type Goal, goalSchema } from './schemas';
+import {
+  experimentsQuery,
+  findingQuery,
+  goalsQuery,
+  resultsQuery,
+  segment,
+  siteFindingsQuery,
+} from './queries';
+import {
+  type Experiment,
+  experimentSchema,
+  type Finding,
+  findingSchema,
+  type Goal,
+  goalSchema,
+} from './schemas';
 
 /** The status changes that need nothing but the experiment, as the Worker names them. */
 export type StatusAction = 'launch' | 'pause' | 'resume' | 'archive';
@@ -100,5 +114,23 @@ export function storeGoal(queryClient: QueryClient, saved: Goal): void {
 export function forgetGoal(queryClient: QueryClient, siteId: string, goalId: string): void {
   queryClient.setQueryData(goalsQuery(siteId).queryKey, (goals) =>
     goals?.filter((goal) => goal.id !== goalId),
+  );
+}
+
+/** Replaces what was written about a test. */
+export function saveFinding(experimentId: string, input: FindingInput): Promise<Finding> {
+  return apiRequest(`${experimentPath(experimentId)}/finding`, findingSchema, {
+    method: 'PUT',
+    body: input,
+  });
+}
+
+/** Puts a saved write-up on its test's page and first in its site's list. */
+export function storeFinding(queryClient: QueryClient, siteId: string, saved: Finding): void {
+  queryClient.setQueryData(findingQuery(saved.experimentId).queryKey, saved);
+  queryClient.setQueryData(siteFindingsQuery(siteId).queryKey, (findings) =>
+    findings
+      ? [saved, ...findings.filter((finding) => finding.experimentId !== saved.experimentId)]
+      : findings,
   );
 }

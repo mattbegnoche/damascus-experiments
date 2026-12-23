@@ -65,6 +65,17 @@ export const goalSchema = z.intersection(
 );
 export type Goal = z.infer<typeof goalSchema>;
 
+/** What people wrote about a test. `updatedAt` is null until someone saves a write-up. */
+export const findingSchema = z.object({
+  experimentId: z.string(),
+  headline: z.string(),
+  learned: z.array(z.string()),
+  next: z.array(z.string()),
+  tags: z.array(z.string()),
+  updatedAt: z.string().nullable(),
+});
+export type Finding = z.infer<typeof findingSchema>;
+
 /** How many conversions one goal counted in a window of days. */
 export const conversionCountSchema = z.object({ goalId: z.string(), conversions: z.number() });
 export type ConversionCount = z.infer<typeof conversionCountSchema>;

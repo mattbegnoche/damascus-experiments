@@ -6,6 +6,7 @@ import type { SessionInfo } from './schemas';
 import {
   conversionCountSchema,
   experimentSchema,
+  findingSchema,
   goalSchema,
   healthSchema,
   resultsSchema,
@@ -85,6 +86,22 @@ export function resultsQuery(experimentId: string) {
   return queryOptions({
     queryKey: ['experiments', experimentId, 'results'],
     queryFn: () => apiRequest(`/experiments/${segment(experimentId)}/results`, resultsSchema),
+  });
+}
+
+/** What people wrote about one test. A test nobody has written about gets a blank one. */
+export function findingQuery(experimentId: string) {
+  return queryOptions({
+    queryKey: ['experiments', experimentId, 'finding'],
+    queryFn: () => apiRequest(`/experiments/${segment(experimentId)}/finding`, findingSchema),
+  });
+}
+
+/** Every write-up on a site's tests, most recently saved first. */
+export function siteFindingsQuery(siteId: string) {
+  return queryOptions({
+    queryKey: ['sites', siteId, 'findings'],
+    queryFn: () => apiRequest(`/sites/${segment(siteId)}/findings`, z.array(findingSchema)),
   });
 }
 

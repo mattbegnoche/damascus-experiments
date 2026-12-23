@@ -1,0 +1,343 @@
+/* The Findings tab: the finding beside its inspector, as the canvas draws it. */
+
+.findings {
+  /* The canvas sets the finding's four numbers smaller than the kit's 26px stat number. */
+  --finding-stat-size: 19px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  align-items: start;
+  gap: var(--dx-space-20);
+}
+
+@media (max-width: 1100px) {
+  .findings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The finding */
+
+.finding {
+  display: grid;
+  gap: var(--dx-space-18);
+}
+
+.finding__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dx-space-12);
+}
+
+.finding-eyebrow {
+  margin: 0;
+  font-size: var(--dx-font-size-caption);
+  font-weight: var(--dx-font-weight-semibold);
+  letter-spacing: var(--dx-letter-spacing-label);
+  text-transform: uppercase;
+  color: var(--dx-color-text-secondary);
+}
+
+.finding__headline {
+  margin: calc(var(--dx-space-12) * -1) 0 0;
+  font-size: var(--dx-font-size-title);
+  font-weight: var(--dx-font-weight-bold);
+  letter-spacing: var(--dx-letter-spacing-title);
+  line-height: var(--dx-line-height-tight);
+  text-wrap: pretty;
+}
+
+.finding__headline[data-empty="true"] {
+  font-weight: var(--dx-font-weight-semibold);
+  color: var(--dx-color-text-secondary);
+}
+
+.finding__summary {
+  margin: calc(var(--dx-space-10) * -1) 0 0;
+  font-size: var(--dx-font-size-headline);
+  line-height: var(--dx-line-height-normal);
+  color: var(--dx-color-text-secondary);
+  text-wrap: pretty;
+}
+
+.finding-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--dx-space-10);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finding-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dx-space-2);
+  padding: var(--dx-space-10) var(--dx-space-12);
+  border-radius: var(--dx-radius-inner);
+  corner-shape: squircle;
+  background: var(--dx-color-fill);
+}
+
+.finding-stat__value {
+  font-size: var(--finding-stat-size);
+  font-weight: var(--dx-font-weight-bold);
+  line-height: var(--dx-line-height-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.finding-stat__value[data-positive="true"] {
+  color: var(--dx-color-positive-text);
+}
+
+.finding-stat__label {
+  font-size: var(--dx-font-size-small);
+  line-height: var(--dx-line-height-snug);
+  color: var(--dx-color-text-secondary);
+}
+
+.finding-section {
+  display: grid;
+  gap: var(--dx-space-8);
+}
+
+.finding-section__text {
+  margin: 0;
+  line-height: var(--dx-line-height-relaxed);
+}
+
+.finding-section__note,
+.finding-section__empty {
+  margin: 0;
+  font-size: var(--dx-font-size-small);
+  color: var(--dx-color-text-secondary);
+}
+
+.tested {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--dx-space-14);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tested__variant {
+  display: grid;
+  gap: var(--dx-space-6);
+}
+
+.tested__label {
+  display: flex;
+  align-items: center;
+  gap: var(--dx-space-6);
+  font-weight: var(--dx-font-weight-semibold);
+}
+
+.tested__name {
+  padding: var(--dx-space-16);
+  border: 1px solid var(--dx-color-border);
+  border-radius: var(--dx-radius-inner);
+  corner-shape: squircle;
+  font-size: var(--dx-font-size-headline);
+  font-weight: var(--dx-font-weight-bold);
+  line-height: var(--dx-line-height-snug);
+}
+
+.tested__name[data-winner="true"] {
+  border-color: var(--dx-color-positive);
+  box-shadow: 0 0 0 1px var(--dx-color-positive);
+}
+
+.finding-points {
+  display: grid;
+  gap: var(--dx-space-6);
+  margin: 0;
+  padding-inline-start: var(--dx-space-18);
+  line-height: var(--dx-line-height-relaxed);
+}
+
+.finding-ideas {
+  display: grid;
+  gap: var(--dx-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finding-idea {
+  display: flex;
+  align-items: center;
+  gap: var(--dx-space-10);
+  padding: var(--dx-space-12) var(--dx-space-14);
+  border-radius: var(--dx-radius-inner);
+  corner-shape: squircle;
+  background: var(--dx-color-fill);
+  line-height: var(--dx-line-height-snug);
+}
+
+.finding-idea .dx-icon {
+  flex: none;
+  color: var(--dx-color-accent-text);
+}
+
+.finding-unavailable {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dx-space-12);
+}
+
+.finding-unavailable__message {
+  margin: 0;
+  color: var(--dx-color-text-secondary);
+}
+
+/* The inspector */
+
+.findings__inspector {
+  display: grid;
+  align-content: start;
+  gap: var(--dx-space-18);
+}
+
+.inspector-section {
+  display: grid;
+  gap: var(--dx-space-8);
+}
+
+.inspector-section__title {
+  margin: 0;
+  font-size: var(--dx-font-size-body);
+  font-weight: var(--dx-font-weight-semibold);
+}
+
+.inspector-section__note {
+  margin: 0;
+  font-size: var(--dx-font-size-small);
+  line-height: var(--dx-line-height-normal);
+  color: var(--dx-color-text-secondary);
+}
+
+.inspector-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inspector-rows > li + li {
+  border-top: 1px solid var(--dx-color-separator);
+}
+
+.inspector-row {
+  display: flex;
+  align-items: center;
+  gap: var(--dx-space-12);
+  padding: var(--dx-space-12) var(--dx-space-14);
+  box-sizing: border-box;
+}
+
+.inspector-row--action {
+  width: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.inspector-row--action:hover {
+  background: var(--dx-color-fill);
+}
+
+.inspector-row--action:focus-visible {
+  outline: var(--dx-focus-ring);
+  outline-offset: calc(var(--dx-focus-ring-offset) * -1);
+}
+
+.inspector-row__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--dx-radius-chip);
+  corner-shape: squircle;
+  background: var(--dx-color-neutral-soft);
+  color: var(--dx-color-accent-text);
+}
+
+.inspector-row__icon[data-tone="positive"] {
+  background: var(--dx-color-positive-soft);
+  color: var(--dx-color-positive-text);
+}
+
+.inspector-row__icon[data-tone="neutral"] {
+  color: var(--dx-color-text-secondary);
+}
+
+.inspector-row__text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.inspector-row__title {
+  font-weight: var(--dx-font-weight-semibold);
+}
+
+.inspector-row__caption {
+  font-size: var(--dx-font-size-small);
+  color: var(--dx-color-text-secondary);
+}
+
+.related-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--dx-radius-pill);
+  background: var(--dx-color-neutral);
+}
+
+.related-dot[data-tone="positive"] {
+  background: var(--dx-color-positive);
+}
+
+.finding-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dx-space-6);
+}
+
+.finding-tags__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dx-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finding-tags__empty {
+  font-size: var(--dx-font-size-small);
+  color: var(--dx-color-text-secondary);
+}
+
+/* Two classes, to outrank the kit's plain button, which loads first. */
+.finding-tags .finding-tags__edit {
+  color: var(--dx-color-accent-text);
+  font-weight: var(--dx-font-weight-semibold);
+}
+
+/* The edit sheet */
+
+.finding-form {
+  display: grid;
+  gap: var(--dx-space-14);
+}

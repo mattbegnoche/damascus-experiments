@@ -167,7 +167,7 @@ describe('results', () => {
         data: results(COMPLETED.id, [goalResult({ key: 'view-all-works', isPrimary: true })]),
       },
     });
-    renderApp(experimentPath(COMPLETED.id));
+    renderApp(`${experimentPath(COMPLETED.id)}?tab=results`);
     const verdict = await screen.findByRole('region', { name: 'Variant B won' });
     // It ended short of the minimums, which only get a card while a test runs.
     expect(within(verdict).getByText('Not met')).toBeTruthy();
@@ -197,7 +197,7 @@ describe('results', () => {
         data: results(ARCHIVED.id, [goalResult({ key: 'view-all-works', isPrimary: true })]),
       },
     });
-    renderApp(experimentPath(ARCHIVED.id));
+    renderApp(`${experimentPath(ARCHIVED.id)}?tab=results`);
     const verdict = await screen.findByRole('region', { name: 'Ended without a winner' });
     expect(within(verdict).getByText(/^When it ended, Variant B was ahead/)).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Minimums' })).toBeNull();

@@ -2,17 +2,20 @@ import { EmptyState, ExperimentStatusBadge } from '@damascus/ui';
 import { Icon } from '@damascus/ui/icons';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { getRouteApi, Link } from '@tanstack/react-router';
-import type { ReactElement } from 'react';
+import { type ReactElement, useState } from 'react';
 import { experimentsQuery } from '../api/queries';
 import type { Experiment } from '../api/schemas';
+import { FindingsTab } from '../findings/FindingsTab';
 import { formatDate } from '../format';
 import { NotFoundPage } from '../layout/NotFoundPage';
 import { ExperimentResults } from '../results/ExperimentResults';
 import { labelVariants } from '../results/variant-labels';
 import { ExperimentActions } from './actions/ExperimentActions';
 import { runningDetail } from './columns';
+import { ExperimentTabs } from './ExperimentTabs';
 import { describePage } from './page-rule';
 import { TrafficSplitCard } from './TrafficSplitCard';
+import { type ExperimentTab, ranAndEnded } from './tabs';
 
 const route = getRouteApi('/app/sites/$siteId/experiments/$experimentId');
 const BACK_ICON_SIZE = 15;
@@ -52,6 +55,25 @@ export function ExperimentPage(): ReactElement {
     // The loader checked, so only a refetch that no longer has it lands here.
     return <NotFoundPage />;
   }
+  // Keyed, so each test's page opens on its own section.
+  return <ExperimentView key={experiment.id} experiment={experiment} />;
+}
+
+interface ExperimentViewProps {
+  readonly experiment: Experiment;
+}
+
+/**
+ * A test that ran and ended opens on what it taught, with its results a tab
+ * away. Which tab opens is settled when the page opens, so declaring a
+ * winner here keeps the results in view.
+ */
+function ExperimentView({ experiment }: ExperimentViewProps): ReactElement {
+  const { tab } = route.useSearch();
+  const [opensOnFindings] = useState(() => ranAndEnded(experiment));
+  const hasTabs = ranAndEnded(experiment);
+  const defaultTab: ExperimentTab = opensOnFindings ? 'findings' : 'results';
+  const current: ExperimentTab = hasTabs ? (tab ?? defaultTab) : 'results';
   const now = Date.now();
   const labels = labelVariants(experiment.variants);
 
@@ -60,7 +82,7 @@ export function ExperimentPage(): ReactElement {
       <header className="app-page__header">
         <Link
           to="/sites/$siteId"
-          params={{ siteId }}
+          params={{ siteId: experiment.siteId }}
           className="dx-button app-back"
           data-variant="neutral"
           data-icon-only="true"
@@ -78,14 +100,21 @@ export function ExperimentPage(): ReactElement {
           </div>
           <p className="app-page__caption">{summarize(experiment, now)}</p>
         </div>
+        {hasTabs && <ExperimentTabs current={current} />}
         <ExperimentActions experiment={experiment} labels={labels} />
       </header>
-      {experiment.periodStartedAt === null ? (
-        <NotLaunched experiment={experiment} />
+      {current === 'findings' ? (
+        <FindingsTab experiment={experiment} labels={labels} />
       ) : (
-        <ExperimentResults experiment={experiment} labels={labels} />
+        <>
+          {experiment.periodStartedAt === null ? (
+            <NotLaunched experiment={experiment} />
+          ) : (
+            <ExperimentResults experiment={experiment} labels={labels} />
+          )}
+          <TrafficSplitCard variants={experiment.variants} labels={labels} />
+        </>
       )}
-      <TrafficSplitCard variants={experiment.variants} labels={labels} />
     </div>
   );
 }

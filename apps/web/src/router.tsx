@@ -14,9 +14,11 @@ import { z } from 'zod';
 import {
   conversionCountsQuery,
   experimentsQuery,
+  findingQuery,
   goalsQuery,
   resultsQuery,
   sessionQuery,
+  siteFindingsQuery,
   sitesQuery,
 } from './api/queries';
 import { SignInPage } from './auth/SignInPage';
@@ -24,6 +26,7 @@ import { ConversionsPage } from './conversions/ConversionsPage';
 import { ExperimentPage } from './experiments/ExperimentPage';
 import { ExperimentsPage } from './experiments/ExperimentsPage';
 import { STATUS_FILTERS } from './experiments/filters';
+import { EXPERIMENT_TABS, ranAndEnded } from './experiments/tabs';
 import { AppShell } from './layout/AppShell';
 import { NotFoundPage, RootNotFoundPage } from './layout/NotFoundPage';
 import { PendingPage } from './layout/PendingPage';
@@ -99,20 +102,33 @@ const siteRoute = createRoute({
   component: ExperimentsPage,
 });
 
+/** One test: a goal's results, or for a test that ran and ended, its findings tab. */
 const experimentRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/sites/$siteId/experiments/$experimentId',
-  validateSearch: z.object({ goal: z.string().optional().catch(undefined) }),
+  validateSearch: z.object({
+    goal: z.string().optional().catch(undefined),
+    tab: z.enum(EXPERIMENT_TABS).optional().catch(undefined),
+  }),
   loader: async ({ context, params }) => {
-    const experiments = await context.queryClient.ensureQueryData(experimentsQuery(params.siteId));
+    const { queryClient } = context;
+    const experiments = await queryClient.ensureQueryData(experimentsQuery(params.siteId));
     const experiment = experiments.find((candidate) => candidate.id === params.experimentId);
     if (!experiment) {
       throw notFound();
     }
     // A draft has no results to ask for until it launches.
-    if (experiment.periodStartedAt !== null) {
-      await context.queryClient.ensureQueryData(resultsQuery(experiment.id));
+    if (experiment.periodStartedAt === null) {
+      return;
     }
+    // The write-ups wait with the results but never fail the page; their tab says if they didn't load.
+    const findings = ranAndEnded(experiment)
+      ? [
+          queryClient.prefetchQuery(findingQuery(experiment.id)),
+          queryClient.prefetchQuery(siteFindingsQuery(params.siteId)),
+        ]
+      : [];
+    await Promise.all([queryClient.ensureQueryData(resultsQuery(experiment.id)), ...findings]);
   },
   component: ExperimentPage,
   // Set here, not only as the default: the router looks for the nearest route

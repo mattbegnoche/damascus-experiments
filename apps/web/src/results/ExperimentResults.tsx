@@ -54,7 +54,9 @@ export function ExperimentResults({ experiment, labels }: ExperimentResultsProps
           className="results-goals"
           options={results.goals.map((option) => ({ value: option.key, label: option.name }))}
           value={goal.key}
-          onValueChange={(key) => void navigate({ search: { goal: key }, replace: true })}
+          onValueChange={(key) =>
+            void navigate({ search: (previous) => ({ ...previous, goal: key }), replace: true })
+          }
         />
       )}
       <VerdictBanner

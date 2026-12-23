@@ -546,6 +546,46 @@ body {
   margin-inline-start: auto;
 }
 
+/* A finished test's sections, drawn like a segmented control. */
+.experiment-tabs {
+  display: inline-flex;
+  gap: var(--dx-space-2);
+  margin-inline-start: auto;
+  padding: var(--dx-space-2);
+  border-radius: var(--dx-radius-avatar);
+  corner-shape: squircle;
+  background: var(--dx-color-fill);
+}
+
+.experiment-tabs + .app-page__actions {
+  margin-inline-start: 0;
+}
+
+.experiment-tabs__tab {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 var(--dx-space-14);
+  border-radius: var(--dx-radius-chip);
+  corner-shape: squircle;
+  color: var(--dx-color-text);
+  font-size: var(--dx-font-size-small);
+  font-weight: var(--dx-font-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.experiment-tabs__tab[aria-current="page"] {
+  background: var(--dx-color-segment-selected);
+  box-shadow: var(--dx-shadow-raised);
+  font-weight: var(--dx-font-weight-semibold);
+}
+
+.experiment-tabs__tab:focus-visible {
+  outline: var(--dx-focus-ring);
+  outline-offset: var(--dx-focus-ring-offset);
+}
+
 /* A refusal from the Worker, under the title row. */
 .app-action-error {
   flex-basis: 100%;

@@ -3,11 +3,14 @@ import {
   formatChance,
   formatCount,
   formatDate,
+  formatDays,
   formatRate,
   formatShare,
   formatUplift,
+  formatUpliftSize,
   formatWholePercent,
   testDay,
+  upliftDirection,
 } from '../src/format';
 
 describe('formatting', () => {
@@ -28,6 +31,23 @@ describe('formatting', () => {
     expect(formatUplift(-0.021)).toBe('−2.1%');
     expect(formatUplift(0)).toBe('0.0%');
     expect(formatUplift(null)).toBe('—');
+  });
+
+  it('gives the size and direction of an uplift at the precision it shows', () => {
+    expect(formatUpliftSize(0.194)).toBe('19.4%');
+    expect(formatUpliftSize(-0.098)).toBe('9.8%');
+    expect(formatUpliftSize(-0.0004)).toBe('0.0%');
+    expect(upliftDirection(0.194)).toBe(1);
+    expect(upliftDirection(-0.021)).toBe(-1);
+    expect(upliftDirection(0.0004)).toBe(0);
+    expect(upliftDirection(-0.0004)).toBe(0);
+  });
+
+  it('counts whole days, saying so when there are none', () => {
+    expect(formatDays(0)).toBe('Under a day');
+    expect(formatDays(1)).toBe('1 day');
+    expect(formatDays(14)).toBe('14 days');
+    expect(formatDays(1200)).toBe('1,200 days');
   });
 
   it('groups counts by thousands', () => {

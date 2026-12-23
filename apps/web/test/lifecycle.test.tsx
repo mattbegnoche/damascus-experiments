@@ -245,9 +245,9 @@ describe('running a test from its page', () => {
     expect(await screen.findByRole('region', { name: 'Ended without a winner' })).toBeTruthy();
   });
 
-  it('offers nothing to change on an archived test', async () => {
+  it('offers no status to change on an archived test', async () => {
     stubWorker();
-    renderApp(experimentPath(ARCHIVED.id));
+    renderApp(`${experimentPath(ARCHIVED.id)}?tab=results`);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Old hero' })).toBeTruthy();
     expect(page().queryAllByRole('button')).toEqual([]);

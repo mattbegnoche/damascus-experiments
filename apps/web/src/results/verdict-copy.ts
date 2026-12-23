@@ -2,7 +2,7 @@ import type { ExperimentStatus } from '@damascus/core';
 import { LIKELY_CHANCE, MIN_CONVERSIONS, MIN_DAYS, STOP_CHANCE } from '@damascus/core';
 import type { VerdictStat, VerdictTone } from '@damascus/ui';
 import type { Analysis, VariantResult, Verdict } from '../api/schemas';
-import { formatChance, formatUplift, formatWholePercent } from '../format';
+import { formatChance, formatDays, formatUplift, formatWholePercent } from '../format';
 
 export interface VerdictCopy {
   readonly title: string;
@@ -48,10 +48,6 @@ export function hasVisitors(analysis: Analysis): boolean {
  */
 export function isMultiVariant(analysis: Analysis): boolean {
   return analysis.variants.some((variant) => variant.chanceToBeBest !== null);
-}
-
-function days(count: number): string {
-  return count === 1 ? '1 day' : `${count} days`;
 }
 
 /**
@@ -253,7 +249,7 @@ function minimumsValue(verdict: Verdict, status: ExperimentStatus): string {
   }
   return status === 'paused' || verdict.daysRemaining === null
     ? 'Not yet'
-    : `In ≈ ${days(Math.max(1, verdict.daysRemaining))}`;
+    : `In ≈ ${formatDays(Math.max(1, verdict.daysRemaining))}`;
 }
 
 /** The banner's numbers: the focus challenger's chance and uplift, and time to the minimums. */
