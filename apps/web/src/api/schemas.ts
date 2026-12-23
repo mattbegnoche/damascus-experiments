@@ -14,6 +14,9 @@ export const sessionSchema = z.object({
 export type SessionInfo = z.infer<typeof sessionSchema>;
 
 export const signedInSchema = z.object({ expiresAt: z.string() });
+
+/** What the Worker's /health route says about itself. */
+export const healthSchema = z.object({ version: z.string() });
 export const signedOutSchema = z.object({ signedIn: z.literal(false) });
 
 export const siteSchema = z.object({

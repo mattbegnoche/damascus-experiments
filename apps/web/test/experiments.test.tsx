@@ -29,7 +29,7 @@ describe('experiments list', () => {
     const { router } = renderApp('/');
     expect(await screen.findByRole('heading', { name: 'All Experiments' })).toBeTruthy();
     expect(router.state.location.pathname).toBe(`/sites/${SITE.id}`);
-    expect(screen.getByText('mattbegnoche.com · Astro')).toBeTruthy();
+    expect(screen.getByText('Portfolio · mattbegnoche.com on Astro')).toBeTruthy();
 
     const rows = tableRows();
     expect(rows).toHaveLength(4);

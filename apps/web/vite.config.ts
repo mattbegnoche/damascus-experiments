@@ -14,6 +14,7 @@ export default defineConfig({
       // production it serves this app itself; here the dev server stands in
       // between, so it presents each API call as coming from the Worker.
       '/api': { target: LOCAL_WORKER, changeOrigin: true, headers: { origin: LOCAL_WORKER } },
+      '/health': { target: LOCAL_WORKER, changeOrigin: true },
     },
   },
   build: {

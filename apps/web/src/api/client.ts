@@ -46,13 +46,13 @@ async function readPayload(response: Response): Promise<unknown> {
   }
 }
 
-async function send(path: string, method: HttpMethod, body: unknown): Promise<Response> {
+async function send(url: string, method: HttpMethod, body: unknown): Promise<Response> {
   const headers = new Headers({ accept: 'application/json' });
   if (body !== undefined) {
     headers.set('content-type', 'application/json');
   }
   try {
-    return await fetch(`/api${path}`, {
+    return await fetch(url, {
       method,
       headers,
       credentials: 'same-origin',
@@ -69,15 +69,16 @@ async function send(path: string, method: HttpMethod, body: unknown): Promise<Re
 }
 
 /**
- * Calls the Worker's API on this origin, with the session cookie, and checks
- * the answer against `schema`. An answer in any other shape is an error, never data.
+ * Calls a path on the Worker that serves this app, with the session cookie,
+ * and checks the answer against `schema`. An answer in any other shape is an
+ * error, never data.
  */
-export async function apiRequest<S extends z.ZodType>(
-  path: string,
+export async function workerRequest<S extends z.ZodType>(
+  url: string,
   schema: S,
   { method = 'GET', body }: ApiRequestOptions = {},
 ): Promise<z.output<S>> {
-  const response = await send(path, method, body);
+  const response = await send(url, method, body);
   const payload = await readPayload(response);
   if (!response.ok) {
     const failure = failureSchema.safeParse(payload);
@@ -99,4 +100,13 @@ export async function apiRequest<S extends z.ZodType>(
     );
   }
   return result.data;
+}
+
+/** Calls the Worker's API: `path` is the part after /api. */
+export function apiRequest<S extends z.ZodType>(
+  path: string,
+  schema: S,
+  options: ApiRequestOptions = {},
+): Promise<z.output<S>> {
+  return workerRequest(`/api${path}`, schema, options);
 }

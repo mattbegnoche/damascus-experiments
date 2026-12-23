@@ -1,10 +1,11 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { queryOptions } from '@tanstack/react-query';
 import { z } from 'zod';
-import { ApiError, apiRequest } from './client';
+import { ApiError, apiRequest, workerRequest } from './client';
 import type { SessionInfo } from './schemas';
 import {
   experimentSchema,
+  healthSchema,
   resultsSchema,
   sessionSchema,
   signedInSchema,
@@ -13,6 +14,7 @@ import {
 } from './schemas';
 
 const SESSION_STALE_MS = 5 * 60 * 1000;
+const HEALTH_CHECK_MS = 60 * 1000;
 const SESSION_KEY = 'session';
 
 export const SIGNED_OUT: SessionInfo = { signedIn: false, expiresAt: null };
@@ -38,6 +40,13 @@ export const sessionQuery = queryOptions({
   queryKey: [SESSION_KEY],
   queryFn: fetchSession,
   staleTime: SESSION_STALE_MS,
+});
+
+/** Whether the Worker answers, checked every minute while the app is open. */
+export const healthQuery = queryOptions({
+  queryKey: ['health'],
+  queryFn: () => workerRequest('/health', healthSchema),
+  refetchInterval: HEALTH_CHECK_MS,
 });
 
 export const sitesQuery = queryOptions({

@@ -15,7 +15,7 @@ import { describePage } from './page-rule';
 import { TrafficSplitCard } from './TrafficSplitCard';
 
 const route = getRouteApi('/app/sites/$siteId/experiments/$experimentId');
-const BACK_ICON_SIZE = 13;
+const BACK_ICON_SIZE = 15;
 
 /** "/pricing · 50% of visitors · started Dec 3": where the test runs, for whom and since when. */
 function summarize(experiment: Experiment, now: number): string {
@@ -57,20 +57,28 @@ export function ExperimentPage(): ReactElement {
 
   return (
     <div className="app-page">
-      <Link to="/sites/$siteId" params={{ siteId }} className="app-back">
-        <Icon name="back" size={BACK_ICON_SIZE} />
-        All Experiments
-      </Link>
       <header className="app-page__header">
-        <div className="app-page__title-row">
-          <h1 className="app-page__title">{experiment.name}</h1>
-          <ExperimentStatusBadge
-            status={experiment.status}
-            detail={runningDetail(experiment, now)}
-          />
-          <ExperimentActions experiment={experiment} labels={labels} />
+        <Link
+          to="/sites/$siteId"
+          params={{ siteId }}
+          className="dx-button app-back"
+          data-variant="neutral"
+          data-icon-only="true"
+          aria-label="All Experiments"
+        >
+          <Icon name="back" size={BACK_ICON_SIZE} />
+        </Link>
+        <div className="app-page__heading">
+          <div className="app-page__title-row">
+            <h1 className="app-page__title">{experiment.name}</h1>
+            <ExperimentStatusBadge
+              status={experiment.status}
+              detail={runningDetail(experiment, now)}
+            />
+          </div>
+          <p className="app-page__caption">{summarize(experiment, now)}</p>
         </div>
-        <p className="app-page__caption">{summarize(experiment, now)}</p>
+        <ExperimentActions experiment={experiment} labels={labels} />
       </header>
       {experiment.periodStartedAt === null ? (
         <NotLaunched experiment={experiment} />

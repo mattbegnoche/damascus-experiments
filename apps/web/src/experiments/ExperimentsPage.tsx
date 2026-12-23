@@ -21,10 +21,14 @@ export function ExperimentsPage(): ReactElement {
   return (
     <div className="app-page">
       <header className="app-page__header">
-        <h1 className="app-page__title">{title}</h1>
-        {site && (
-          <p className="app-page__caption">{`${site.domain} · ${platformLabel(site.platform)}`}</p>
-        )}
+        <div className="app-page__heading">
+          <h1 className="app-page__title">{title}</h1>
+          {site && (
+            <p className="app-page__caption">
+              {`${site.name} · ${site.domain} on ${platformLabel(site.platform)}`}
+            </p>
+          )}
+        </div>
       </header>
       {experiments.length === 0 ? (
         <EmptyState

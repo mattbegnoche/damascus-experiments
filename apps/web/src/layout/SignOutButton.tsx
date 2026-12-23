@@ -21,7 +21,7 @@ export function SignOutButton(): ReactElement {
 
   return (
     <div className="app-sign-out">
-      <Button onClick={() => mutation.mutate()} disabled={mutation.isPending}>
+      <Button variant="plain" onClick={() => mutation.mutate()} disabled={mutation.isPending}>
         Sign Out
       </Button>
       {mutation.isError && (
