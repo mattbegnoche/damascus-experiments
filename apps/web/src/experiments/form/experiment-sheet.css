@@ -1,0 +1,342 @@
+/* New Experiment: a wide sheet with four steps, as the canvas draws it. */
+
+.experiment-sheet[data-layout="sheet"] {
+  width: 960px;
+}
+
+.experiment-sheet__step {
+  margin-inline-start: var(--dx-space-6);
+  font-size: var(--dx-font-size-small);
+  font-weight: var(--dx-font-weight-regular);
+  color: var(--dx-color-text-secondary);
+}
+
+.experiment-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--dx-space-6);
+  margin: calc(var(--dx-space-6) * -1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.experiment-steps__step {
+  height: 4px;
+  border-radius: var(--dx-radius-pill);
+  background: var(--dx-color-track);
+}
+
+.experiment-steps__step[data-reached="true"] {
+  background: var(--dx-color-accent);
+}
+
+.experiment-sheet__form {
+  display: grid;
+  gap: var(--dx-space-14);
+}
+
+.experiment-sheet__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--dx-space-24);
+}
+
+/* The audience step gives its rules the room, as the canvas does. */
+.experiment-sheet__columns[data-layout="wide-start"] {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+
+@media (max-width: 760px) {
+  .experiment-sheet__columns,
+  .experiment-sheet__columns[data-layout="wide-start"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.experiment-sheet__column,
+.experiment-sheet__group,
+.experiment-sheet__notice {
+  display: grid;
+  align-content: start;
+  gap: var(--dx-space-10);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.experiment-sheet__notice {
+  justify-items: start;
+}
+
+/* A floated legend is laid out like any other child, so it sits inside its
+   group and takes the group's gap instead of riding on the border. */
+.experiment-sheet fieldset > legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+}
+
+.experiment-sheet__label {
+  margin: 0;
+  padding: 0;
+  font-size: var(--dx-font-size-body);
+  font-weight: var(--dx-font-weight-semibold);
+}
+
+.experiment-sheet__note {
+  margin: 0;
+  font-size: var(--dx-font-size-small);
+  line-height: var(--dx-line-height-normal);
+  color: var(--dx-color-text-secondary);
+  text-wrap: pretty;
+}
+
+.experiment-sheet__footnote {
+  margin: 0 0 0 auto;
+  align-self: center;
+  font-size: var(--dx-font-size-small);
+  color: var(--dx-color-text-secondary);
+}
+
+.experiment-sheet__cancel {
+  margin-inline-end: auto;
+}
+
+.experiment-sheet__footnote + .dx-button {
+  margin-inline-start: 0;
+}
+
+.experiment-sheet__link-button {
+  justify-self: start;
+}
+
+.experiment-sheet__unlaunched {
+  margin: 0;
+  line-height: var(--dx-line-height-relaxed);
+}
+
+/* The variants, one row each, and the card for the site or the goal */
+
+.variant-rows {
+  border: 1px solid var(--dx-color-border);
+  border-radius: var(--dx-radius-inner);
+  corner-shape: squircle;
+}
+
+.variant-rows__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Dot, title, name, code and remove each keep a column, so the rows line up
+   whether or not a variant has code or can be removed. */
+.variant-row {
+  display: grid;
+  grid-template-columns: 9px 68px minmax(0, 1fr) auto var(--dx-size-control);
+  align-items: start;
+  column-gap: var(--dx-space-10);
+  padding: var(--dx-space-8) var(--dx-space-8) var(--dx-space-8) var(--dx-space-12);
+}
+
+.variant-row + .variant-row {
+  border-top: 1px solid var(--dx-color-separator);
+}
+
+.variant-row__dot {
+  grid-column: 1;
+  width: 9px;
+  height: 9px;
+  margin-top: calc((var(--dx-size-control) - 9px) / 2);
+  border-radius: 3px;
+}
+
+.variant-row__title {
+  grid-column: 2;
+  line-height: var(--dx-size-control);
+  font-weight: var(--dx-font-weight-semibold);
+  white-space: nowrap;
+}
+
+.variant-row__name {
+  grid-column: 3;
+}
+
+.variant-row__code {
+  grid-column: 4;
+  margin-top: 5px;
+  padding: 2px var(--dx-space-6);
+  border-radius: var(--dx-radius-chip);
+  background: var(--dx-color-fill);
+  font-family: var(--dx-font-mono);
+  font-size: var(--dx-font-size-caption);
+  white-space: nowrap;
+}
+
+.variant-row__remove {
+  grid-column: 5;
+}
+
+.experiment-sheet .variant-rows .variant-rows__add {
+  display: flex;
+  width: 100%;
+  height: 38px;
+  border-top-color: var(--dx-color-separator);
+  border-radius: 0 0 var(--dx-radius-inner) var(--dx-radius-inner);
+  color: var(--dx-color-accent-text);
+  font-weight: var(--dx-font-weight-semibold);
+}
+
+.info-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dx-space-10);
+  padding: var(--dx-space-12) var(--dx-space-14);
+  border-radius: var(--dx-radius-inner);
+  corner-shape: squircle;
+  background: var(--dx-color-fill);
+}
+
+.info-card__icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--dx-color-accent-text);
+}
+
+.info-card__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.info-card__title {
+  font-weight: var(--dx-font-weight-semibold);
+}
+
+.info-card__detail {
+  font-size: var(--dx-font-size-small);
+  color: var(--dx-color-text-secondary);
+}
+
+/* The audience rules */
+
+.rule-match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dx-space-8);
+}
+
+.rule-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--dx-color-border);
+  border-radius: var(--dx-radius-inner);
+  corner-shape: squircle;
+}
+
+.rule-row + .rule-row {
+  border-top: 1px solid var(--dx-color-separator);
+}
+
+/* The remove button keeps the row's top right, however its fields wrap. */
+.rule-row__fields {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--dx-space-8);
+  min-width: 0;
+  margin: 0;
+  padding: var(--dx-space-10) calc(var(--dx-space-10) + var(--dx-size-control) + var(--dx-space-8))
+    var(--dx-space-10) var(--dx-space-12);
+  border: 0;
+}
+
+.rule-row__field {
+  flex: 0 1 148px;
+  min-width: 120px;
+}
+
+.rule-row__op {
+  flex: 0 1 128px;
+  min-width: 108px;
+}
+
+.rule-row__param {
+  flex: 1 1 96px;
+}
+
+.rule-row__value {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.rule-row__remove {
+  position: absolute;
+  top: var(--dx-space-10);
+  right: var(--dx-space-10);
+}
+
+.rule-row__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dx-space-6) var(--dx-space-12);
+  min-width: 0;
+  margin: 0;
+  padding: var(--dx-space-6) 0 0;
+  border: 0;
+}
+
+.rule-add {
+  display: grid;
+  justify-items: start;
+  gap: var(--dx-space-6);
+}
+
+/* Traffic and the split */
+
+.traffic-card {
+  position: relative;
+  display: grid;
+  gap: var(--dx-space-10);
+  min-width: 0;
+  margin: 0;
+  padding: var(--dx-space-14) var(--dx-space-16);
+  border: 1px solid var(--dx-color-border);
+  border-radius: var(--dx-radius-inner);
+  corner-shape: squircle;
+}
+
+.traffic-card__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--dx-space-12);
+}
+
+.traffic-card__value {
+  font-weight: var(--dx-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.traffic-card__slider {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--dx-color-accent);
+}
+
+.split-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: var(--dx-space-8);
+}
+
+/* Beside the split's heading, out of the way of its fields. */
+.experiment-sheet .traffic-card .split-fields__even {
+  position: absolute;
+  top: var(--dx-space-8);
+  right: var(--dx-space-8);
+}

@@ -1,4 +1,4 @@
-import type { FindingInput, GoalInput } from '@damascus/core';
+import type { ExperimentInput, FindingInput, GoalInput } from '@damascus/core';
 import type { QueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiRequest } from './client';
@@ -26,6 +26,29 @@ const deletedSchema = z.object({ id: z.string(), deleted: z.literal(true) });
 
 function experimentPath(experimentId: string): string {
   return `/experiments/${segment(experimentId)}`;
+}
+
+/** Saves a new test as a draft. */
+export function createExperiment(siteId: string, input: ExperimentInput): Promise<Experiment> {
+  return apiRequest(`/sites/${segment(siteId)}/experiments`, experimentSchema, {
+    method: 'POST',
+    body: input,
+  });
+}
+
+/**
+ * Adds a new test at the end of its site's list, where the Worker lists the
+ * newest, or replaces it if a refetch already brought it in.
+ */
+export function addExperiment(queryClient: QueryClient, saved: Experiment): void {
+  queryClient.setQueryData(experimentsQuery(saved.siteId).queryKey, (experiments) => {
+    if (!experiments) {
+      return experiments;
+    }
+    return experiments.some((experiment) => experiment.id === saved.id)
+      ? experiments.map((experiment) => (experiment.id === saved.id ? saved : experiment))
+      : [...experiments, saved];
+  });
 }
 
 export function changeStatus(experimentId: string, action: StatusAction): Promise<Experiment> {
