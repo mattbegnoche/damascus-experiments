@@ -2,7 +2,7 @@
 
 This guide puts the Damascus Worker in your own Cloudflare account and adds a first test to an Astro or Next.js site. It takes about fifteen minutes.
 
-> **Early release.** The Worker, the Astro integration and the Next.js SDK work and are tested end to end. The Worker serves a web app where you read your results, but you create tests with the API, using the curl commands below. The packages aren't on npm yet.
+> **Early release.** The Worker, the Astro integration and the Next.js SDK work and are tested end to end. The Worker serves a web app where you create and launch tests and read their results, but you add sites with the API, using the curl commands below. The packages aren't on npm yet.
 
 ## What you need
 
@@ -65,11 +65,13 @@ export TOKEN='the token from step 3'
 curl "$DAMASCUS_URL/health"
 ```
 
-Then open the Worker's URL in a browser and sign in with the token. The web app lists your sites and tests once step 6 creates them. Signing in swaps the token for a session cookie that lasts seven days, so the browser doesn't keep the token.
+Then open the Worker's URL in a browser and sign in with the token. The web app lists your sites once step 6 creates one. Signing in swaps the token for a session cookie that lasts seven days, so the browser doesn't keep the token.
 
 To change the token later, run `pnpm exec wrangler secret put API_TOKEN` in `packages/edge`. That deploys a new version at once and signs out every browser. The token must be at least 32 characters long; if the secret is missing or shorter, the API answers 503.
 
 ## 6. Create a site, a goal and a test
+
+Sites are created with the API. Once the site exists, you can do the rest in the web app: add a goal on the site's Conversions page, then create the test with New Experiment, which also shows the code to put on your page. The commands below do all of it with the API.
 
 Every API response is JSON: `{ "ok": true, "data": … }`, or `{ "ok": false, "error": { "code", "message" } }`. These commands use `jq` to pick out IDs.
 

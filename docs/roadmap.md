@@ -36,7 +36,7 @@ Notes on the phases in progress:
 
 - **Phase 0.** The end-to-end tests check, in Chromium and WebKit, that the server's HTML holds only one variant and that the page has no layout shift. The Webflow head script gets the same check in phase 3.
 - **Phase 3.** It builds on `@damascus/browser`, which already reports exposures, tracks all six goal types and handles consent.
-- **Phase 4.** The web app signs in with the Worker's API token and shows each site's tests and their results. Creating and editing tests comes next; until then you do that with the API, using the curl commands in the [self-hosting guide](self-hosting.md).
+- **Phase 4.** The web app signs in with the Worker's API token. It creates tests and the goals they count, launches, pauses and ends them, and shows their results and findings. Editing a saved test and adding sites come next; until then you do those with the API, using the curl commands in the [self-hosting guide](self-hosting.md).
 - **Phase 5.** `@damascus/astro` and `@damascus/next` work on pages rendered on demand. Still to come: prebuilt variants for static pages, `@damascus/react`, the Astro dev toolbar and a debug overlay.
 
 ## Decisions so far

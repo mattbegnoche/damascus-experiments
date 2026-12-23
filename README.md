@@ -2,7 +2,7 @@
 
 Flicker-free A/B testing for Webflow, Astro and Next.js marketing sites, running in your own Cloudflare account.
 
-> **Status: early.** The Cloudflare Worker, the Astro integration and the Next.js SDK work, and end-to-end tests cover them in Chromium and WebKit. The Worker serves a web app for reading results; you still create tests with the API, and nothing is on npm yet. Webflow support is next. See the [roadmap](docs/roadmap.md).
+> **Status: early.** The Cloudflare Worker, the Astro integration and the Next.js SDK work, and end-to-end tests cover them in Chromium and WebKit. The Worker serves a web app for creating tests and reading their results; you still add sites with the API, and nothing is on npm yet. Webflow support is next. See the [roadmap](docs/roadmap.md).
 
 ## Why
 
@@ -69,7 +69,7 @@ pnpm e2e    # starts its own Worker, builds the web app and both examples, and t
 
 ```
 apps/
-  web/        the web app the Worker serves: sign in, experiments and results (Vite and React)
+  web/        the web app the Worker serves: tests, conversions, results and findings (Vite and React)
 packages/
   core/       variant assignment, targeting rules, schemas, statistics, and the server logic both SDKs share
   edge/       the Cloudflare Worker: test settings, event collection and the API (Hono, D1, KV)
