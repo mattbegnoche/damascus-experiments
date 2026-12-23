@@ -1,0 +1,24 @@
+{
+  "name": "@damascus/example-next",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A demo Next.js app with a Damascus test on its home page.",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@damascus/next": "workspace:*",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.1.2"
+  }
+}

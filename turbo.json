@@ -1,0 +1,19 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+    },
+    "typecheck": {},
+    "test": {
+      "outputs": ["coverage/**"]
+    },
+    "size": {},
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

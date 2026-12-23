@@ -1,0 +1,5 @@
+# Copy this file to .dev.vars for `pnpm dev` (wrangler dev). .dev.vars is gitignored.
+# The token must be at least 32 characters long. Generate one with:
+#   openssl rand -base64 32
+# For the deployed Worker, set it with `pnpm exec wrangler secret put API_TOKEN` instead.
+API_TOKEN=

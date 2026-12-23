@@ -1,0 +1,25 @@
+/*
+ * Base rules. Put dx-root on the app root, and on any element that sets
+ * data-theme, so text and background follow that element's theme.
+ */
+
+.dx-root {
+  font-family: var(--dx-font-sans);
+  font-size: var(--dx-font-size-body);
+  color: var(--dx-color-text);
+  background: var(--dx-color-window);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Hidden on screen, still read by screen readers. */
+.dx-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

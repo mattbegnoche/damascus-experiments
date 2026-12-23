@@ -1,0 +1,56 @@
+/* Tables: small secondary headers over a hairline, 13px cells and zebra rows. */
+
+.dx-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: clip;
+  color: var(--dx-color-text);
+  font-family: var(--dx-font-sans);
+}
+
+.dx-table__caption {
+  padding: 0 var(--dx-space-14) var(--dx-space-8);
+  font-size: var(--dx-font-size-headline);
+  font-weight: var(--dx-font-weight-bold);
+  letter-spacing: var(--dx-letter-spacing-title);
+  text-align: start;
+}
+
+.dx-table thead th {
+  padding: 9px var(--dx-space-14);
+  border-bottom: 1px solid var(--dx-color-separator);
+  color: var(--dx-color-text-secondary);
+  font-size: var(--dx-font-size-caption);
+  font-weight: var(--dx-font-weight-semibold);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.dx-table tbody td,
+.dx-table tbody th {
+  padding: 9px var(--dx-space-14);
+  font-size: var(--dx-font-size-body);
+  font-weight: var(--dx-font-weight-regular);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.dx-table tbody tr:nth-child(even) > * {
+  background: var(--dx-color-surface-zebra);
+}
+
+.dx-table [data-align="end"] {
+  text-align: end;
+}
+
+.dx-table [data-numeric] {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.dx-table .dx-table__empty {
+  padding-block: var(--dx-space-24);
+  color: var(--dx-color-text-secondary);
+  text-align: center;
+}

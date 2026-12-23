@@ -1,0 +1,85 @@
+/* Buttons: 30px tall, glossy, with the brand's pressed state. No hover state, as on the Mac. */
+
+.dx-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dx-space-6);
+  box-sizing: border-box;
+  height: var(--dx-size-control);
+  min-width: var(--dx-size-control);
+  margin: 0;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: var(--dx-radius-control);
+  corner-shape: squircle;
+  font-family: var(--dx-font-sans);
+  font-size: var(--dx-font-size-body);
+  font-weight: var(--dx-font-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+}
+
+.dx-button:focus-visible {
+  outline: var(--dx-focus-ring);
+  outline-offset: var(--dx-focus-ring-offset);
+}
+
+.dx-button:disabled {
+  opacity: var(--dx-opacity-disabled);
+  box-shadow: none;
+}
+
+.dx-button[data-icon-only] {
+  width: var(--dx-size-control);
+  padding: 0;
+}
+
+.dx-button[data-variant="neutral"] {
+  color: var(--dx-color-text);
+  background: var(--dx-gradient-neutral);
+  border-color: var(--dx-color-border-control);
+  box-shadow: var(--dx-shadow-control);
+}
+
+.dx-button[data-variant="neutral"]:active:enabled {
+  background: var(--dx-gradient-neutral-pressed);
+  box-shadow: var(--dx-shadow-neutral-pressed);
+}
+
+.dx-button[data-variant="primary"] {
+  color: var(--dx-color-on-accent);
+  font-weight: var(--dx-font-weight-semibold);
+  background: var(--dx-gradient-primary);
+  border-color: var(--dx-color-primary-border);
+  box-shadow: var(--dx-shadow-primary);
+}
+
+.dx-button[data-variant="primary"]:active:enabled {
+  background: var(--dx-gradient-primary-pressed);
+  border-color: var(--dx-color-primary-border-pressed);
+  box-shadow: var(--dx-shadow-pressed);
+}
+
+.dx-button[data-variant="plain"] {
+  color: var(--dx-color-text-secondary);
+  background: transparent;
+  border-radius: var(--dx-radius-avatar);
+}
+
+.dx-button[data-variant="plain"]:active:enabled {
+  background: var(--dx-color-fill);
+}
+
+.dx-button[data-variant="destructive"] {
+  color: var(--dx-color-accent-text);
+  font-weight: var(--dx-font-weight-semibold);
+  background: transparent;
+  border-color: var(--dx-color-accent);
+}
+
+.dx-button[data-variant="destructive"]:active:enabled {
+  background: var(--dx-color-accent-soft);
+}

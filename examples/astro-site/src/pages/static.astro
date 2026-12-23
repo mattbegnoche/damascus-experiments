@@ -1,0 +1,18 @@
+---
+import Experiment from '@damascus/astro/Experiment.astro';
+import Variant from '@damascus/astro/Variant.astro';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Damascus demo: a prerendered page">
+  <Experiment id="homepage-hero">
+    <Variant name="a">
+      <h1 data-testid="headline">Furniture built to outlast trends</h1>
+    </Variant>
+    <Variant name="b">
+      <h1 data-testid="headline">Solid wood, delivered in two weeks</h1>
+    </Variant>
+  </Experiment>
+  <p>This page is built ahead of time, so every visitor sees the control.</p>
+  <p><a href="/">Back home</a></p>
+</Layout>

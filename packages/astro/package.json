@@ -1,0 +1,71 @@
+{
+  "name": "@damascus/astro",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Flicker-free A/B tests for Astro: variants rendered on the server, results counted in your own Cloudflare account.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "keywords": [
+    "astro-integration",
+    "astro-component",
+    "ab-testing"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./middleware": "./src/middleware.ts",
+    "./client": "./src/client.ts",
+    "./runtime": "./src/runtime.ts",
+    "./Experiment.astro": "./components/Experiment.astro",
+    "./Variant.astro": "./components/Variant.astro"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./middleware": {
+        "types": "./dist/middleware.d.ts",
+        "default": "./dist/middleware.js"
+      },
+      "./client": {
+        "types": "./dist/client.d.ts",
+        "default": "./dist/client.js"
+      },
+      "./runtime": {
+        "types": "./dist/runtime.d.ts",
+        "default": "./dist/runtime.js"
+      },
+      "./Experiment.astro": "./components/Experiment.astro",
+      "./Variant.astro": "./components/Variant.astro"
+    }
+  },
+  "files": [
+    "dist",
+    "components"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "pack:check": "node scripts/pack-check.mjs"
+  },
+  "peerDependencies": {
+    "astro": "^7.0.0"
+  },
+  "dependencies": {
+    "isbot": "^5.2.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@damascus/browser": "workspace:*",
+    "@damascus/core": "workspace:*",
+    "@vitest/coverage-v8": "5.1.2",
+    "astro": "7.5.2",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

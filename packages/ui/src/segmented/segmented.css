@@ -1,0 +1,53 @@
+/* Segmented control: a tinted track holding 26px segments; the checked one is raised. */
+
+.dx-segmented {
+  display: inline-flex;
+  gap: var(--dx-space-2);
+  padding: var(--dx-space-2);
+  border-radius: var(--dx-radius-avatar);
+  corner-shape: squircle;
+  background: var(--dx-color-fill);
+}
+
+.dx-segmented__option {
+  position: relative;
+  display: flex;
+}
+
+/* The radio covers its segment, undrawn, so it takes clicks and shows focus. */
+.dx-segmented__input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border-radius: var(--dx-radius-chip);
+}
+
+.dx-segmented__segment {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 var(--dx-space-14);
+  border-radius: var(--dx-radius-chip);
+  corner-shape: squircle;
+  color: var(--dx-color-text);
+  font-family: var(--dx-font-sans);
+  font-size: var(--dx-font-size-small);
+  font-weight: var(--dx-font-weight-medium);
+  white-space: nowrap;
+}
+
+.dx-segmented__input:checked + .dx-segmented__segment {
+  background: var(--dx-color-segment-selected);
+  box-shadow: var(--dx-shadow-raised);
+  font-weight: var(--dx-font-weight-semibold);
+}
+
+.dx-segmented__input:focus-visible {
+  outline: var(--dx-focus-ring);
+  outline-offset: var(--dx-focus-ring-offset);
+}
+
+.dx-segmented__input:disabled + .dx-segmented__segment {
+  opacity: var(--dx-opacity-disabled);
+}

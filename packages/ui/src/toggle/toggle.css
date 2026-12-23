@@ -1,0 +1,95 @@
+/* Switch: 34 by 20, red when on, with a white thumb. */
+
+.dx-switch {
+  display: inline-flex;
+  flex: none;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  padding: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--dx-color-track);
+  transition: background-color var(--dx-duration-quick) ease-out;
+}
+
+.dx-switch[aria-checked="true"] {
+  justify-content: flex-end;
+  background: var(--dx-color-accent);
+}
+
+.dx-switch__thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--dx-color-thumb);
+  box-shadow: var(--dx-shadow-raised);
+}
+
+.dx-switch:focus-visible {
+  outline: var(--dx-focus-ring);
+  outline-offset: var(--dx-focus-ring-offset);
+}
+
+.dx-switch:disabled {
+  opacity: var(--dx-opacity-disabled);
+}
+
+/* Checkbox: a 14px box with 4px corners, filled red with a white check when on. */
+
+.dx-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--dx-font-size-small);
+  color: var(--dx-color-text);
+}
+
+.dx-checkbox__box {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.dx-checkbox__input {
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 1.5px solid var(--dx-color-border-checkbox);
+  border-radius: var(--dx-radius-mark);
+  background: transparent;
+}
+
+.dx-checkbox__input:checked {
+  border-color: transparent;
+  background: var(--dx-color-accent);
+}
+
+.dx-checkbox__input:focus-visible {
+  outline: var(--dx-focus-ring);
+  outline-offset: var(--dx-focus-ring-offset);
+}
+
+.dx-checkbox__input:disabled {
+  opacity: var(--dx-opacity-disabled);
+}
+
+.dx-checkbox__check {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--dx-color-on-accent);
+  stroke-width: 2;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dx-checkbox__input:checked + .dx-checkbox__check {
+  opacity: 1;
+}

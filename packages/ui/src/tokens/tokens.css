@@ -1,0 +1,205 @@
+/*
+ * Damascus design tokens, from the "Damascus Experiments" design canvas:
+ * the Brand pages (color and type, shape and depth) and the App · Light and
+ * App · Dark screens.
+ *
+ * Each themed value is written once as light-dark(light, dark). The theme
+ * follows the system appearance; data-theme="light" or data-theme="dark" on
+ * any element pins it for that subtree (Settings › Appearance offers System,
+ * Light and Dark). light-dark() needs Safari 17.5, Chrome 123 or Firefox 120.
+ *
+ * Shadows whose shape differs between themes stack both shapes, with the
+ * other theme's layers transparent, so each theme gets its exact shadow.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Brand palette: two metals and a heat. */
+  --dx-brand-forge: #d43b41; /* Primary buttons; the only red that carries white text. */
+  --dx-brand-ember: #ff6a6f; /* Glow, rim light and red text in dark mode. */
+  --dx-brand-graphite: #1a1b20; /* Dark surfaces. */
+  --dx-brand-steel: #9ca2ab; /* Control data, secondary marks. */
+  --dx-brand-polished: #e6e8ec; /* Highlights and light surfaces. */
+
+  /* Text */
+  --dx-color-text: light-dark(#1d1d1f, #f5f5f7);
+  --dx-color-text-secondary: light-dark(#6a6a70, #a1a1a7);
+  --dx-color-accent-text: light-dark(#c42f36, #ff7a7f); /* Links, icons, red text. */
+  --dx-color-positive-text: light-dark(#1d7a38, #5bd978); /* Wins. Losses stay plain text. */
+  --dx-color-on-accent: #ffffff;
+  --dx-color-thumb: #ffffff; /* Switch thumbs, in both themes. */
+
+  /* Accent: red is the brand, not a verdict. */
+  --dx-color-accent: light-dark(#d23a40, #e5484d); /* Switches, checks, selected items. */
+  --dx-color-accent-soft: light-dark(rgba(210, 58, 64, 0.1), rgba(255, 92, 98, 0.16));
+  --dx-color-accent-tint: light-dark(#fceaea, rgba(255, 92, 98, 0.14));
+  --dx-color-focus: var(--dx-color-accent);
+
+  /* Data series: control is steel; variant B is red because it is the challenger. */
+  --dx-color-series-a: light-dark(#6b7380, #a9b0bb);
+  --dx-color-series-b: light-dark(#e0434a, #ff5c62);
+  --dx-color-series-c: #b8892b;
+  --dx-color-series-other: var(--dx-brand-steel);
+
+  /* Surfaces */
+  --dx-color-window: light-dark(#f4f5f7, #1c1d20);
+  --dx-color-surface: light-dark(#ffffff, #262628); /* Cards and fields. */
+  --dx-color-surface-raised: light-dark(#ffffff, #2c2c2f); /* Menus, sheets and dialogs. */
+  --dx-color-surface-zebra: light-dark(#f6f6f8, #2b2b2e); /* Every other table row. */
+  --dx-color-sidebar: light-dark(rgba(242, 243, 246, 0.8), rgba(38, 39, 43, 0.82));
+  --dx-color-fill: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
+  --dx-color-fill-field: light-dark(rgba(0, 0, 0, 0.045), rgba(255, 255, 255, 0.08));
+  --dx-color-field: light-dark(#f4f5f7, #1c1d20); /* Sunken text inputs on cards. */
+  --dx-color-track: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.12));
+  --dx-color-code: light-dark(#f4f4f7, #161618);
+  --dx-color-segment-selected: light-dark(#ffffff, #545458);
+  --dx-color-backdrop: light-dark(rgba(225, 228, 234, 0.55), rgba(0, 0, 0, 0.45));
+
+  /* Lines */
+  --dx-color-border: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.08));
+  --dx-color-border-subtle: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.07));
+  --dx-color-border-control: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.1));
+  --dx-color-border-checkbox: light-dark(rgba(0, 0, 0, 0.22), rgba(255, 255, 255, 0.28));
+  --dx-color-separator: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.09));
+
+  /* Status: green for running and wins, steel for shipped, amber for warnings. */
+  --dx-color-positive: light-dark(#28a745, #32d74b);
+  --dx-color-positive-soft: light-dark(#e2f3e6, rgba(50, 215, 75, 0.16));
+  --dx-color-neutral: #8e8e93;
+  --dx-color-neutral-soft: light-dark(#eeeef0, rgba(255, 255, 255, 0.1));
+  --dx-color-neutral-text: light-dark(#55555a, #c7c7cc);
+  --dx-color-steel-soft: light-dark(#e9ebef, rgba(169, 176, 187, 0.16));
+  --dx-color-steel-text: light-dark(#3f4652, #d3d7de);
+  --dx-color-warning: #c77a00;
+  --dx-color-warning-dot: #e0a100;
+  --dx-color-warning-soft: rgba(199, 122, 0, 0.12);
+
+  /* Steel panel: the one dark hero per screen (verdicts, onboarding), in both themes. */
+  --dx-color-steel-panel: #121317;
+  --dx-color-steel-panel-text: #f5f5f7;
+  --dx-color-steel-panel-text-secondary: #c3c8d0;
+  --dx-color-steel-panel-positive: #5bd978;
+  --dx-color-steel-panel-border: rgba(255, 255, 255, 0.1);
+  --dx-color-steel-panel-border-winner: rgba(255, 99, 99, 0.38);
+  --dx-color-steel-panel-border-warning: rgba(240, 170, 40, 0.55);
+  --dx-steel-pattern: none; /* Set to url(…) of the folded-steel image the app ships. */
+
+  /* Buttons: one glossy red per view, everything else glossy neutral. */
+  --dx-gradient-primary: linear-gradient(180deg, #d43b41 0%, #b3262d 100%);
+  --dx-gradient-primary-pressed: linear-gradient(180deg, #b3262d 0%, #c4323a 100%);
+  --dx-color-primary-border: #9e2228;
+  --dx-color-primary-border-pressed: #8e1c24;
+  --dx-gradient-neutral: linear-gradient(
+    180deg,
+    light-dark(#ffffff, #3b3b40) 0%,
+    light-dark(#f0f0f3, #2a2a2e) 100%
+  );
+  /* Pressed buttons sink: the gradient flips and the shadow moves inside. */
+  --dx-gradient-neutral-pressed: linear-gradient(
+    180deg,
+    light-dark(#f0f0f3, #2a2a2e) 0%,
+    light-dark(#ffffff, #3b3b40) 100%
+  );
+
+  /* Depth */
+  --dx-shadow-control:
+    inset 0 1px 0 light-dark(#ffffff, rgba(255, 255, 255, 0.1)),
+    0 1px 1px light-dark(rgba(0, 0, 0, 0.08), transparent),
+    0 4px 10px -4px light-dark(rgba(0, 0, 0, 0.2), transparent),
+    0 1px 2px light-dark(transparent, rgba(0, 0, 0, 0.6)),
+    0 6px 14px -6px light-dark(transparent, rgba(0, 0, 0, 0.8));
+  --dx-shadow-primary:
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.28)),
+    inset 0 -1px 0 light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.25)),
+    0 1px 1px light-dark(rgba(90, 10, 14, 0.3), transparent),
+    0 6px 14px -4px light-dark(rgba(210, 58, 64, 0.55), transparent),
+    0 1px 2px light-dark(transparent, rgba(0, 0, 0, 0.5)),
+    0 8px 22px -6px light-dark(transparent, rgba(255, 80, 86, 0.6));
+  --dx-shadow-pressed: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+  --dx-shadow-neutral-pressed: inset 0 2px 4px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.35));
+  --dx-shadow-raised: 0 1px 2px light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.5));
+  --dx-shadow-field: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+  --dx-shadow-popover:
+    0 0 0 1px light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1)),
+    0 12px 32px light-dark(rgba(0, 0, 0, 0.18), transparent),
+    0 14px 36px light-dark(transparent, rgba(0, 0, 0, 0.55));
+  --dx-shadow-window:
+    0 0 0 1px light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.12)),
+    0 24px 64px light-dark(rgba(20, 24, 32, 0.28), transparent),
+    0 30px 80px light-dark(transparent, rgba(0, 0, 0, 0.65));
+  --dx-shadow-steel-panel: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --dx-shadow-steel-panel-winner:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 30px -14px rgba(255, 70, 80, 0.65);
+  --dx-shadow-steel-panel-warning:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 30px -16px rgba(240, 170, 40, 0.5);
+
+  /* Squircle radius scale: radii shrink as elements nest. Status pills stay capsules. */
+  --dx-radius-window: 28px; /* Window and sheet */
+  --dx-radius-card: 22px;
+  --dx-radius-panel: 20px; /* Sidebar and panel */
+  --dx-radius-tile: 16px; /* Option cards and list groups */
+  --dx-radius-inner: 12px; /* Callouts, code blocks and icon tiles inside cards */
+  --dx-radius-control: 10px; /* Button and field */
+  --dx-radius-avatar: 9px; /* Avatars, sidebar rows and the segmented track */
+  --dx-radius-chip: 7px; /* Chip and tab */
+  --dx-radius-mark: 4px; /* Checkboxes and bars */
+  --dx-radius-pill: 999px;
+
+  /* Type: SF Pro on the Mac, Inter on the web, tabular figures for numbers. */
+  --dx-font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", sans-serif;
+  --dx-font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --dx-font-size-caption: 11px; /* Label 11/600 and captions */
+  --dx-font-size-small: 12px;
+  --dx-font-size-body: 13px; /* Body 13/400, Mono 13/400 */
+  --dx-font-size-headline: 15px; /* Headline 15/700 */
+  --dx-font-size-sheet-title: 17px;
+  --dx-font-size-title: 22px; /* Title 22/700 */
+  --dx-font-size-number: 26px; /* Number 26/700 */
+  --dx-font-size-display: 44px; /* Display 44/700 */
+  --dx-font-weight-regular: 400;
+  --dx-font-weight-medium: 500;
+  --dx-font-weight-semibold: 600;
+  --dx-font-weight-bold: 700;
+  --dx-letter-spacing-display: -0.03em;
+  --dx-letter-spacing-number: -0.02em;
+  --dx-letter-spacing-title: -0.01em;
+  --dx-letter-spacing-label: 0.06em;
+  --dx-line-height-tight: 1.15;
+  --dx-line-height-snug: 1.4;
+  --dx-line-height-normal: 1.45;
+  --dx-line-height-relaxed: 1.5;
+
+  /* Spacing */
+  --dx-space-2: 2px;
+  --dx-space-4: 4px;
+  --dx-space-6: 6px;
+  --dx-space-8: 8px;
+  --dx-space-10: 10px;
+  --dx-space-12: 12px;
+  --dx-space-14: 14px;
+  --dx-space-16: 16px;
+  --dx-space-18: 18px;
+  --dx-space-20: 20px;
+  --dx-space-24: 24px;
+
+  /* Sizes */
+  --dx-size-control: 30px; /* Toolbar, form and sheet buttons and fields */
+  --dx-size-icon-menu: 13px;
+  --dx-size-icon-button: 15px;
+  --dx-size-icon-list: 16px;
+  --dx-focus-ring-width: 2px;
+  --dx-focus-ring-offset: 2px;
+  --dx-focus-ring: var(--dx-focus-ring-width) solid var(--dx-color-focus);
+  --dx-opacity-disabled: 0.45;
+  --dx-duration-quick: 120ms;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}

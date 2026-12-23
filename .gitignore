@@ -27,3 +27,11 @@ target/
 *.key
 *.p12
 *.pfx
+
+# Framework build output and test reports
+.astro/
+.next/
+next-env.d.ts
+playwright-report/
+test-results/
+*.tgz
