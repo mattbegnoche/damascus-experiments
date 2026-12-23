@@ -4,8 +4,9 @@ import { isBot, parseUserAgent } from '@damascus/core/server';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
+import { goalDayStatements, utcDay } from '../db/goal-days';
 import type { Intent } from '../events/plan';
-import { isAllowedOrigin, mayBeStale, planEvents } from '../events/plan';
+import { isAllowedOrigin, mayBeStale, planEvents, tallyConversions } from '../events/plan';
 import { intentStatement } from '../events/statements';
 import { log } from '../log';
 import { getSnapshot, reloadSnapshot } from '../manifest-store';
@@ -101,9 +102,13 @@ export const eventRoutes = new Hono<AppEnv>()
       const intents = await planBatch(c.env, snapshot, batch);
       // The browser runtime leaves the device out: the beacon's own user agent says it.
       const device = batch.d ?? parseUserAgent(userAgent).device;
-      if (intents.length > 0) {
-        const visit = { vid: batch.v, device, now: new Date().toISOString() };
-        await c.env.DB.batch(intents.map((intent) => intentStatement(c.env.DB, intent, visit)));
+      const visit = { vid: batch.v, device, now: new Date().toISOString() };
+      const statements = [
+        ...intents.map((intent) => intentStatement(c.env.DB, intent, visit)),
+        ...goalDayStatements(c.env.DB, tallyConversions(snapshot, batch), utcDay(visit.now)),
+      ];
+      if (statements.length > 0) {
+        await c.env.DB.batch(statements);
       }
       recordAnalytics(c.env.EVENTS, batch, device, intents);
       return c.body(null, 204);

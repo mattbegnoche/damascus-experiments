@@ -108,6 +108,21 @@ export function planEvents(snapshot: SiteSnapshot, batch: EventBatch): Intent[] 
   ];
 }
 
+/**
+ * Conversions per goal ID in a batch, for every goal the site has, whether
+ * or not a running test measures it. Goals the site doesn't have are left out.
+ */
+export function tallyConversions(snapshot: SiteSnapshot, batch: EventBatch): Map<string, number> {
+  const tallies = new Map<string, number>();
+  for (const event of batch.e) {
+    const goalId = event.t === 'c' ? snapshot.goalIds[event.g] : undefined;
+    if (goalId !== undefined) {
+      tallies.set(goalId, (tallies.get(goalId) ?? 0) + 1);
+    }
+  }
+  return tallies;
+}
+
 const LOCAL_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 /** Events must come from the site's own pages: its domain or a subdomain. A localhost site accepts local origins. */

@@ -11,6 +11,7 @@ import {
 import { Hono } from 'hono';
 import { listActivity } from '../../db/activity';
 import { createExperiment, listExperiments } from '../../db/experiments';
+import { listConversionCounts, windowStart } from '../../db/goal-days';
 import { countGoals, createGoal, listGoals } from '../../db/goals';
 import { createSite, deleteSite, listSites, updateSite } from '../../db/sites';
 import { getWorkspace } from '../../db/workspaces';
@@ -24,6 +25,14 @@ import { requireSite, resolveGoalKeys } from './lookups';
 import { presentExperiment, presentExperiments } from './present';
 
 const DEFAULT_ACTIVITY_LIMIT = 50;
+const DEFAULT_COUNT_DAYS = 30;
+const MAX_COUNT_DAYS = 90;
+
+/** The window `?days=` asks for, or the default when it isn't a whole number from 1 to 90. */
+function countWindow(value: string | undefined): number {
+  const days = Number(value);
+  return Number.isInteger(days) && days >= 1 && days <= MAX_COUNT_DAYS ? days : DEFAULT_COUNT_DAYS;
+}
 
 function statusFilter(value: string | undefined): ExperimentStatus | undefined {
   if (value === undefined) {
@@ -113,6 +122,11 @@ export const siteRoutes = new Hono<AppEnv>()
       statusFilter(c.req.query('status')),
     );
     return successList(c, await presentExperiments(c.env.DB, site.id, experiments));
+  })
+  .get('/:siteId/conversion-counts', async (c) => {
+    const site = await requireSite(c);
+    const since = windowStart(nowIso(), countWindow(c.req.query('days')));
+    return successList(c, await listConversionCounts(c.env.DB, site.id, since));
   })
   .get('/:siteId/activity', async (c) => {
     const site = await requireSite(c);
